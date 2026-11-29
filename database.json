@@ -1,6 +1,36 @@
 {
   "boats": [
     {
+      "id": "eef84229-c974-40c2-b8f0-5cd96ed7a580",
+      "name": "None",
+      "captain_title": "KAPTAN",
+      "captain_name": "Ogün",
+      "captain_surname": "Avcı",
+      "notes": "",
+      "image_url": "/uploads/form_1795939245584_149c1555.jpg",
+      "form_date": "2026-11-29",
+      "created_at": "2026-11-29T08:00:59.887Z",
+      "updated_at": "2026-11-29T08:00:59.887Z",
+      "crew": [
+        {
+          "id": "58dda4df-69d6-408e-b30b-4489e16a1686",
+          "name": "Ogün",
+          "surname": "Avcı",
+          "role": "Kaptan",
+          "phone": "0545 237 95 98",
+          "sort_order": 1
+        },
+        {
+          "id": "ff3d4afe-06d1-4b1a-8c61-8ae409b15759",
+          "name": "Nisa Nur",
+          "surname": "Avcı",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 2
+        }
+      ]
+    },
+    {
       "id": "660a3043-05bc-4a0b-98b1-f093885e9ac9",
       "name": "Orıon 1(y) Özırmak",
       "captain_title": "KAPTAN",
@@ -2711,5 +2741,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-11-28T16:45:46.182Z"
+  "last_backup_at": "2026-11-29T08:00:59.901Z"
 }
