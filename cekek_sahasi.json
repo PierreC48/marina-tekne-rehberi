@@ -290,14 +290,6 @@
       "rotation": 80
     },
     {
-      "id": "boat_8310a33e-c825-4eb3-bfba-0dd306af7da1",
-      "top": 493.128,
-      "left": 54.8958,
-      "name": "SEA BUS 3 (DİVAN OTEL)",
-      "scale": 0.5000000000000001,
-      "rotation": 31
-    },
-    {
       "id": "boat_e5c9d9e8-91f0-40d9-ab10-eadaa42ae1f1",
       "top": 509.693,
       "left": 113.285,
@@ -731,5 +723,5 @@
       "rotation": 351
     }
   ],
-  "updated_at": "2026-11-25T10:38:28.796Z"
+  "updated_at": "2026-11-30T04:58:29.614Z"
 }
