@@ -727,12 +727,12 @@
     {
       "id": "boat_167e1ce4-6b05-4e4e-a774-be31bda8be1c",
       "name": "GO GOM MY",
-      "left": 537.805,
-      "top": 657.232,
+      "left": 563.384,
+      "top": 627.614,
       "scale": 0.7,
       "rotation": 0,
       "linkedBoatId": "e7d2bb2e-19ec-497f-a73b-59d2cbff37f0"
     }
   ],
-  "updated_at": "2026-11-30T12:10:00.554Z"
+  "updated_at": "2026-11-30T12:10:28.479Z"
 }
