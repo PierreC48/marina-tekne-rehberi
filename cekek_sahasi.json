@@ -290,22 +290,6 @@
       "rotation": 80
     },
     {
-      "id": "boat_e5c9d9e8-91f0-40d9-ab10-eadaa42ae1f1",
-      "top": 509.693,
-      "left": 113.285,
-      "name": "SEA BUS PREMİUM",
-      "scale": 0.5000000000000001,
-      "rotation": 25
-    },
-    {
-      "id": "boat_b69fd594-2548-430d-9af1-5a93567b50a1",
-      "top": 527.708,
-      "left": 183.646,
-      "name": "SEA BUS 4",
-      "scale": 0.5000000000000001,
-      "rotation": 26
-    },
-    {
       "id": "boat_5c04cb1a-7ff0-44bc-badc-b74a2860b431",
       "top": 927.379,
       "left": 1720.16,
@@ -723,5 +707,5 @@
       "rotation": 351
     }
   ],
-  "updated_at": "2026-11-30T04:59:02.361Z"
+  "updated_at": "2026-11-30T04:59:03.885Z"
 }
