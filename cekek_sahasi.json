@@ -725,12 +725,12 @@
     {
       "id": "boat_8ed7e50c-955a-481f-8f3f-6276b509aaa2",
       "name": "NONE(MY",
-      "left": 772.941,
-      "top": 59.8824,
+      "left": 760,
+      "top": 55.1765,
       "scale": 0.6,
       "rotation": 86,
       "linkedBoatId": "eef84229-c974-40c2-b8f0-5cd96ed7a580"
     }
   ],
-  "updated_at": "2026-11-30T05:00:02.892Z"
+  "updated_at": "2026-11-30T05:00:05.073Z"
 }
