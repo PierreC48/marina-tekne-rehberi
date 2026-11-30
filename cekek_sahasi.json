@@ -714,7 +714,16 @@
       "scale": 0.6,
       "rotation": 86,
       "linkedBoatId": "eef84229-c974-40c2-b8f0-5cd96ed7a580"
+    },
+    {
+      "id": "boat_7c4047ae-6ca8-4376-8512-d58b80821e02",
+      "name": "METE(MY)",
+      "left": 1250,
+      "top": 530,
+      "scale": 0.7,
+      "rotation": 0,
+      "linkedBoatId": "5f3025f7-af40-4ef8-87f8-83de708c14af"
     }
   ],
-  "updated_at": "2026-11-30T08:20:42.660Z"
+  "updated_at": "2026-11-30T11:38:24.786Z"
 }
