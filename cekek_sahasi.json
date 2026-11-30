@@ -211,8 +211,8 @@
     },
     {
       "id": "boat_c633d757-f7ce-45a5-95bb-3b7d7fde58b0",
-      "top": 915.24,
-      "left": 1797.85,
+      "top": 666.985,
+      "left": 2017.09,
       "name": "İMAGİNE (Y)",
       "scale": 0.6000000000000001,
       "rotation": 82
@@ -716,5 +716,5 @@
       "linkedBoatId": "eef84229-c974-40c2-b8f0-5cd96ed7a580"
     }
   ],
-  "updated_at": "2026-11-30T08:10:35.020Z"
+  "updated_at": "2026-11-30T08:20:14.325Z"
 }
