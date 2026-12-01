@@ -2794,8 +2794,17 @@
       "image_url": "",
       "form_date": "2026-11-07",
       "created_at": "2026-11-07T11:58:47.900Z",
-      "updated_at": "2026-11-07T11:58:47.900Z",
-      "crew": []
+      "updated_at": "2026-12-01T07:30:32.994Z",
+      "crew": [
+        {
+          "id": "297663e9-85b9-448c-82d7-3e49a6bc8926",
+          "name": "Gürkan",
+          "surname": "Göllü",
+          "role": "Sorumlu",
+          "phone": "0543 381 80 11",
+          "sort_order": 1
+        }
+      ]
     }
   ],
   "reminders": [
@@ -2817,5 +2826,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-01T06:03:27.174Z"
+  "last_backup_at": "2026-12-01T07:30:33.094Z"
 }
