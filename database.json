@@ -2,29 +2,29 @@
   "boats": [
     {
       "id": "e7d2bb2e-19ec-497f-a73b-59d2cbff37f0",
-      "name": "Go Gom My",
+      "name": "Gogom",
       "captain_title": "KAPTAN",
       "captain_name": "",
       "captain_surname": "",
       "notes": "Çekek sahası sekmesinden otomatik eklendi",
-      "image_url": "",
-      "form_date": "2026-11-30",
+      "image_url": "https://cxepumcfugqnxixznvir.supabase.co/storage/v1/object/public/marina-croquis/form_1796104652835_96356609.jpg",
+      "form_date": "2026-12-01",
       "created_at": "2026-11-30T12:06:59.083Z",
-      "updated_at": "2026-12-01T05:56:34.841Z",
+      "updated_at": "2026-12-01T05:57:52.284Z",
       "crew": [
         {
-          "id": "a027e144-3e72-4e19-8b6d-7885c8da1eb8",
+          "id": "5b763964-430e-438e-88d0-71e985b814dd",
           "name": "Antonıa",
           "surname": "Delmastro",
-          "role": "Gemici",
-          "phone": "",
+          "role": "Yetkilendirilmiş Kişi",
+          "phone": "0532 547 31 71",
           "sort_order": 1
         },
         {
-          "id": "9ed9a29f-64a1-478c-a9b5-33c25525c742",
+          "id": "2c426830-4417-4e93-9b0b-bb9fe22c28b6",
           "name": "Orhan Anıl",
           "surname": "Çiltemek",
-          "role": "Gemici",
+          "role": "Yetkilendirilmiş Kişi",
           "phone": "",
           "sort_order": 2
         }
@@ -2784,5 +2784,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-01T05:56:34.901Z"
+  "last_backup_at": "2026-12-01T05:57:52.392Z"
 }
