@@ -1,6 +1,60 @@
 {
   "boats": [
     {
+      "id": "c8b5dd67-e008-4054-8029-bd615d559b65",
+      "name": "Semu 1",
+      "captain_title": "KAPTAN",
+      "captain_name": "",
+      "captain_surname": "",
+      "notes": "",
+      "image_url": "https://cxepumcfugqnxixznvir.supabase.co/storage/v1/object/public/marina-croquis/form_1796114240735_ee9959a4.jpg",
+      "form_date": "2026-12-01",
+      "created_at": "2026-12-01T08:38:31.239Z",
+      "updated_at": "2026-12-01T08:38:31.239Z",
+      "crew": [
+        {
+          "id": "d713a1eb-8689-434d-96f7-0381ffd0e477",
+          "name": "Şaban",
+          "surname": "Avcı",
+          "role": "Gemici",
+          "phone": "0532 473 74 54",
+          "sort_order": 1
+        },
+        {
+          "id": "cc0537ba-8f2a-4c09-8d6d-d1de64f8c886",
+          "name": "Kaan",
+          "surname": "Çalışkan",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 2
+        },
+        {
+          "id": "d7addf7b-723d-4590-bce3-d880aa5a051b",
+          "name": "Emre",
+          "surname": "Demirci",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 3
+        },
+        {
+          "id": "8a3e4395-c618-41fa-9547-3582ff9751fb",
+          "name": "Görkem",
+          "surname": "Yılmaz",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 4
+        },
+        {
+          "id": "0b4feaac-041f-48c7-91d1-9bec2089fbe2",
+          "name": "Leyla",
+          "surname": "Muradova",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 5
+        }
+      ]
+    },
+    {
       "id": "4e9d29e2-d849-4730-a1d7-6d31e49f1ae7",
       "name": "Prıncess Ayla",
       "captain_title": "KAPTAN",
@@ -2848,5 +2902,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-01T08:30:34.185Z"
+  "last_backup_at": "2026-12-01T08:38:31.292Z"
 }
