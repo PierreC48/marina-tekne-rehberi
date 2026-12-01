@@ -10,8 +10,25 @@
       "image_url": "",
       "form_date": "2026-11-30",
       "created_at": "2026-11-30T12:06:59.083Z",
-      "updated_at": "2026-11-30T12:06:59.083Z",
-      "crew": []
+      "updated_at": "2026-12-01T05:56:34.841Z",
+      "crew": [
+        {
+          "id": "a027e144-3e72-4e19-8b6d-7885c8da1eb8",
+          "name": "Antonıa",
+          "surname": "Delmastro",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 1
+        },
+        {
+          "id": "9ed9a29f-64a1-478c-a9b5-33c25525c742",
+          "name": "Orhan Anıl",
+          "surname": "Çiltemek",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 2
+        }
+      ]
     },
     {
       "id": "5f3025f7-af40-4ef8-87f8-83de708c14af",
@@ -2767,5 +2784,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-01T04:45:46.294Z"
+  "last_backup_at": "2026-12-01T05:56:34.901Z"
 }
