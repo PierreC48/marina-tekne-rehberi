@@ -720,7 +720,7 @@
       "name": "METE(MY)",
       "left": 1774.7,
       "top": 899.411,
-      "scale": 0.7,
+      "scale": 0.9,
       "rotation": 81,
       "linkedBoatId": "5f3025f7-af40-4ef8-87f8-83de708c14af"
     },
@@ -734,5 +734,5 @@
       "linkedBoatId": "e7d2bb2e-19ec-497f-a73b-59d2cbff37f0"
     }
   ],
-  "updated_at": "2026-11-30T12:12:00.384Z"
+  "updated_at": "2026-12-01T07:04:00.845Z"
 }
