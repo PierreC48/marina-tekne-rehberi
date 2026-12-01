@@ -736,12 +736,12 @@
     {
       "id": "boat_c0c3e437-261e-43e5-930d-4fc7c47b5e46",
       "name": "Semu 1",
-      "left": 802.665,
-      "top": 149.603,
+      "left": 798.95,
+      "top": 77.0719,
       "scale": 0.7,
       "rotation": 0,
       "linkedBoatId": "c8b5dd67-e008-4054-8029-bd615d559b65"
     }
   ],
-  "updated_at": "2026-12-01T11:11:48.811Z"
+  "updated_at": "2026-12-01T11:11:53.071Z"
 }
