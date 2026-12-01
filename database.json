@@ -964,7 +964,7 @@
     },
     {
       "id": "boat_dac5bafe-cd86-4ec7-a05b-820f2f7537e5",
-      "name": "Adır (y)",
+      "name": "Adır (y) (yb)",
       "captain_title": "KAPTAN",
       "captain_name": "",
       "captain_surname": "",
@@ -972,10 +972,10 @@
       "image_url": "",
       "form_date": "2026-11-09",
       "created_at": "2026-11-07T11:58:47.900Z",
-      "updated_at": "2026-11-18T07:18:26.130Z",
+      "updated_at": "2026-12-01T07:34:21.968Z",
       "crew": [
         {
-          "id": "cb09fe15-91a4-4c5c-a6a6-58180a329bf3",
+          "id": "4482f63b-1396-4d82-b884-9087afd5ed52",
           "name": "Yusuf",
           "surname": "Akçadağ",
           "role": "Sorumlu",
@@ -2826,5 +2826,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-01T07:32:52.187Z"
+  "last_backup_at": "2026-12-01T07:34:21.988Z"
 }
