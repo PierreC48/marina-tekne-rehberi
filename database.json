@@ -34,32 +34,32 @@
       "id": "5f3025f7-af40-4ef8-87f8-83de708c14af",
       "name": "Mete (uk)",
       "captain_title": "KAPTAN",
-      "captain_name": "",
-      "captain_surname": "",
+      "captain_name": "Aydin",
+      "captain_surname": "Kalyoncu",
       "notes": "Çekek sahası sekmesinden otomatik eklendi",
       "image_url": "https://cxepumcfugqnxixznvir.supabase.co/storage/v1/object/public/marina-croquis/form_1796104745853_3a6fe8f8.jpg",
       "form_date": "2026-12-01",
       "created_at": "2026-11-30T11:38:24.100Z",
-      "updated_at": "2026-12-01T05:59:28.931Z",
+      "updated_at": "2026-12-01T06:03:27.162Z",
       "crew": [
         {
-          "id": "3e0c90c4-f5df-4434-9b58-a0f682c0b86c",
-          "name": "Selcuk",
-          "surname": "Gorgulu",
-          "role": "Gemici",
-          "phone": "",
+          "id": "fccb53f4-c84d-4273-baa7-1ea13f201668",
+          "name": "Aydin",
+          "surname": "Kalyoncu",
+          "role": "Kaptan",
+          "phone": "0533 340 02 35",
           "sort_order": 1
         },
         {
-          "id": "3b8822c7-71f2-47bf-9b7c-c578b69daf83",
-          "name": "Aydin",
-          "surname": "Kalyoncu",
+          "id": "39bf9b90-fa36-4496-b680-b8b252695645",
+          "name": "Selcuk",
+          "surname": "Gorgulu",
           "role": "Gemici",
           "phone": "",
           "sort_order": 2
         },
         {
-          "id": "118ee21d-ecf2-450e-8350-42333e1b8055",
+          "id": "d229a128-46be-450d-964d-ed0f912a02cb",
           "name": "Rasim",
           "surname": "Alcan",
           "role": "Gemici",
@@ -67,7 +67,7 @@
           "sort_order": 3
         },
         {
-          "id": "bb58e719-00fd-4559-af13-d7adb806b1ce",
+          "id": "a0a7899a-ec16-40e6-aed2-848395a01e8c",
           "name": "Fethi",
           "surname": "Sagir",
           "role": "Gemici",
@@ -2817,5 +2817,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-01T05:59:28.993Z"
+  "last_backup_at": "2026-12-01T06:03:27.174Z"
 }
