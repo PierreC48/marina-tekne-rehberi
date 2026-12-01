@@ -99,10 +99,10 @@
     },
     {
       "id": "boat_0d99c890-b9d0-47ca-90f2-927de5a62338",
-      "top": 792.928,
-      "left": 1762.51,
+      "top": 685.458,
+      "left": 2336.32,
       "name": "MOJO 1",
-      "scale": 0.7000000000000001,
+      "scale": 0.4,
       "rotation": 77
     },
     {
@@ -211,11 +211,11 @@
     },
     {
       "id": "boat_c633d757-f7ce-45a5-95bb-3b7d7fde58b0",
-      "top": 915.24,
-      "left": 1797.85,
+      "top": 545.544,
+      "left": 2343.8,
       "name": "İMAGİNE (Y)",
       "scale": 0.6000000000000001,
-      "rotation": 82
+      "rotation": 156
     },
     {
       "id": "boat_0ddbaacb-ceed-469e-96a3-515617014845",
@@ -288,30 +288,6 @@
       "name": "EROS (MY)",
       "scale": 0.5000000000000001,
       "rotation": 80
-    },
-    {
-      "id": "boat_8310a33e-c825-4eb3-bfba-0dd306af7da1",
-      "top": 493.128,
-      "left": 54.8958,
-      "name": "SEA BUS 3 (DİVAN OTEL)",
-      "scale": 0.5000000000000001,
-      "rotation": 31
-    },
-    {
-      "id": "boat_e5c9d9e8-91f0-40d9-ab10-eadaa42ae1f1",
-      "top": 509.693,
-      "left": 113.285,
-      "name": "SEA BUS PREMİUM",
-      "scale": 0.5000000000000001,
-      "rotation": 25
-    },
-    {
-      "id": "boat_b69fd594-2548-430d-9af1-5a93567b50a1",
-      "top": 527.708,
-      "left": 183.646,
-      "name": "SEA BUS 4",
-      "scale": 0.5000000000000001,
-      "rotation": 26
     },
     {
       "id": "boat_5c04cb1a-7ff0-44bc-badc-b74a2860b431",
@@ -729,7 +705,34 @@
       "top": 467.916,
       "scale": 0.7,
       "rotation": 351
+    },
+    {
+      "id": "boat_8ed7e50c-955a-481f-8f3f-6276b509aaa2",
+      "name": "NONE(MY",
+      "left": 760,
+      "top": 55.1765,
+      "scale": 0.6,
+      "rotation": 86,
+      "linkedBoatId": "eef84229-c974-40c2-b8f0-5cd96ed7a580"
+    },
+    {
+      "id": "boat_7c4047ae-6ca8-4376-8512-d58b80821e02",
+      "name": "METE(MY)",
+      "left": 1774.7,
+      "top": 899.411,
+      "scale": 0.9,
+      "rotation": 81,
+      "linkedBoatId": "5f3025f7-af40-4ef8-87f8-83de708c14af"
+    },
+    {
+      "id": "boat_167e1ce4-6b05-4e4e-a774-be31bda8be1c",
+      "name": "GO GOM( MY)",
+      "left": 367.088,
+      "top": 193.413,
+      "scale": 0.7,
+      "rotation": 331,
+      "linkedBoatId": "e7d2bb2e-19ec-497f-a73b-59d2cbff37f0"
     }
   ],
-  "updated_at": "2026-11-25T10:38:28.796Z"
+  "updated_at": "2026-12-01T07:04:00.845Z"
 }
