@@ -1697,7 +1697,7 @@
     },
     {
       "id": "boat_c633d757-f7ce-45a5-95bb-3b7d7fde58b0",
-      "name": "İmagine (y) Guernsey",
+      "name": "İmagine (y) Guernsey (yb)",
       "captain_title": "KAPTAN",
       "captain_name": "",
       "captain_surname": "",
@@ -1705,10 +1705,10 @@
       "image_url": "",
       "form_date": "2026-11-07",
       "created_at": "2026-11-07T11:58:47.900Z",
-      "updated_at": "2026-11-16T05:35:16.289Z",
+      "updated_at": "2026-12-01T07:32:52.060Z",
       "crew": [
         {
-          "id": "3ab9df7b-a1ca-43a2-a608-25a0638e7139",
+          "id": "dde26dde-00da-4f8c-881a-d6772cab94de",
           "name": "Nıgel Brean",
           "surname": "Dean",
           "role": "Sorumlu",
@@ -2826,5 +2826,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-01T07:31:49.987Z"
+  "last_backup_at": "2026-12-01T07:32:52.187Z"
 }
