@@ -292,7 +292,7 @@
           <span>🔔 Görevler</span>
           <span id="stat-reminder-count" class="text-[10px] bg-marine-950/70 px-1.5 py-0.5 rounded-full font-bold">0</span>
         </button>
-        <button id="tab-gallery" onclick="switchTab('gallery')" class="flex-1 py-2 px-3 rounded-lg font-medium transition text-sky-200 hover:text-white hover:bg-marine-800 flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <button id="tab-gallery" onclick="switchTab('gallery')" class="hidden flex-1 py-2 px-3 rounded-lg font-medium transition text-sky-200 hover:text-white hover:bg-marine-800 flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>🖼️ Orijinal Formlar</span>
         </button>
       </div>
@@ -1498,7 +1498,7 @@
     // Register Service Worker for Offline PWA support
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=22').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=23').then(reg => {
           reg.update().catch(() => {});
         }).catch(err => {
           console.warn('SW kaydı başarısız:', err);
@@ -3961,7 +3961,7 @@
 
     const CEKEK_SUPABASE_URL = "https://cxepumcfugqnxixznvir.supabase.co";
     const CEKEK_SUPABASE_KEY = "sb_publishable_80esJnSeEstFkWVztcCgdg_VGXC5yO0";
-    const CEKEK_DEFAULT_BG = "https://cxepumcfugqnxixznvir.supabase.co/storage/v1/object/public/marina-croquis/kroki-1793351270933-884ccafa-8412-4ac5-9e32-9384e730b015.png";
+    const CEKEK_DEFAULT_BG = "/uploads/kroki-main.jpg";
     const CEKEK_WORLD_W = 2600;
     const CEKEK_WORLD_H = 1100;
 
@@ -5463,7 +5463,11 @@
       }
       updateGlobalNotificationUI();
       loadData();
-      setInterval(loadData, 10000);
+      setInterval(() => {
+        if (!document.hidden) loadData();
+      }, 30000);
+      window.addEventListener('focus', () => { if (!document.hidden) loadData(); });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) loadData(); });
     });
   </script>
 

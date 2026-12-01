@@ -199,7 +199,7 @@ function normalizeSingleBoat(b) {
     captain_name: captainName,
     captain_surname: captainSurname,
     notes: String(b.notes || '').trim(),
-    image_url: String(b.image_url || '').trim(),
+    image_url: '',
     form_date: formDate,
     created_at: createdAt,
     updated_at: updatedAt,
@@ -409,30 +409,11 @@ function readLocalDb() {
   }
 }
 
-// Fetch permanent database from Supabase Storage & GitHub
+// Fetch permanent database from GitHub data-storage branch
 async function fetchCloudDb() {
   const collectedBoats = [];
   const collectedRemindersMap = new Map();
 
-  // 1. Try Supabase Storage permanent DB
-  try {
-    const sbUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/db/database.json?t=${Date.now()}`;
-    const res = await fetch(sbUrl);
-    if (res.ok) {
-      const parsed = await res.json();
-      if (parsed && Array.isArray(parsed.boats)) {
-        console.log(`☁️ Supabase Bulut Veritabanından ${parsed.boats.length} tekne kaydı yüklendi.`);
-        collectedBoats.push(...parsed.boats);
-      }
-      if (parsed && Array.isArray(parsed.reminders)) {
-        parsed.reminders.forEach(r => { if (r && r.id) collectedRemindersMap.set(r.id, r); });
-      }
-    }
-  } catch (err) {
-    console.warn('Supabase DB okuma uyarısı:', err.message);
-  }
-
-  // 2. Try GitHub data-storage branch
   if (GITHUB_TOKEN) {
     try {
       const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_BRANCH}`;
@@ -508,13 +489,7 @@ async function syncToCloud(createDailyBackup = true) {
       } catch (e) {}
     }
 
-    // 2. Supabase Storage Permanent DB + Daily Backup
-    await uploadJsonToSupabase('db/database.json', inMemoryDb);
-    if (createDailyBackup) {
-      await uploadJsonToSupabase(`db/backups/backup_${todayStr}.json`, inMemoryDb);
-    }
-
-    // 3. GitHub data-storage branch sync (if GITHUB_TOKEN configured)
+    // 2. GitHub data-storage branch sync (if GITHUB_TOKEN configured)
     if (GITHUB_TOKEN) {
       const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`;
       let sha = null;
@@ -1587,16 +1562,9 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      const { buffer: imageBuffer, cleanBase64, ext, mimeType } = validation;
-      const filename = `form_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
-      const filePath = path.join(UPLOADS_DIR, filename);
-
-      // Save locally as temporary/cache
-      fs.writeFileSync(filePath, imageBuffer);
-
-      // Upload to Supabase Storage for permanent global CDN URL
-      const permanentCloudUrl = await uploadToSupabaseStorage(filename, imageBuffer, mimeType);
-      const imageUrl = permanentCloudUrl || `/uploads/${filename}`;
+      const { cleanBase64, mimeType } = validation;
+      // Form fotoğrafı diske veya harici depolamaya kaydedilmez; yalnızca OCR analizi için bellekten işlenir.
+      const imageUrl = '';
 
       // If running on localhost without GEMINI_API_KEY env, delegate OCR analysis to live Render server
       if (!process.env.GEMINI_API_KEY && !process.env.GEMINI_API_KEYS) {

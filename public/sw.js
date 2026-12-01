@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marina-rehber-v22';
+const CACHE_NAME = 'marina-rehber-v23';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
