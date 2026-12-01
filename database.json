@@ -1,6 +1,28 @@
 {
   "boats": [
     {
+      "id": "4e9d29e2-d849-4730-a1d7-6d31e49f1ae7",
+      "name": "Prıncess Ayla",
+      "captain_title": "KAPTAN",
+      "captain_name": "Mert",
+      "captain_surname": "Öztürk",
+      "notes": "",
+      "image_url": "https://cxepumcfugqnxixznvir.supabase.co/storage/v1/object/public/marina-croquis/form_1796113824043_ea6412fb.jpg",
+      "form_date": "2026-12-01",
+      "created_at": "2026-12-01T08:30:34.131Z",
+      "updated_at": "2026-12-01T08:30:34.131Z",
+      "crew": [
+        {
+          "id": "b2d10eb0-5d44-4b45-9483-fb607b8d9953",
+          "name": "Mert",
+          "surname": "Öztürk",
+          "role": "Kaptan",
+          "phone": "0531 883 17 43",
+          "sort_order": 1
+        }
+      ]
+    },
+    {
       "id": "e7d2bb2e-19ec-497f-a73b-59d2cbff37f0",
       "name": "Gogom",
       "captain_title": "KAPTAN",
@@ -2826,5 +2848,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-01T07:34:38.983Z"
+  "last_backup_at": "2026-12-01T08:30:34.185Z"
 }
