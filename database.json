@@ -1,6 +1,68 @@
 {
   "boats": [
     {
+      "id": "boat_89d14f79-ff7a-4119-9040-a09d7a04569b",
+      "name": "Escape 1",
+      "captain_title": "KAPTAN",
+      "captain_name": "Yücel",
+      "captain_surname": "Kaçar",
+      "notes": "Çekek Sahası Yerleşim Planı [X: 1069, Y: 361]",
+      "image_url": "",
+      "form_date": "2026-12-02",
+      "created_at": "2026-11-07T11:58:47.900Z",
+      "updated_at": "2026-12-02T10:38:27.498Z",
+      "crew": [
+        {
+          "id": "998c6050-abdf-454c-9630-53451d506331",
+          "name": "Kemal",
+          "surname": "Tokgöz",
+          "role": "Kaptan",
+          "phone": "0533 214 68 99",
+          "sort_order": 1
+        },
+        {
+          "id": "9c5ea99f-b19d-4c88-82a1-0ae241d98404",
+          "name": "Yücel",
+          "surname": "Kaçar",
+          "role": "Kaptan",
+          "phone": "0537 472 93 56",
+          "sort_order": 2
+        },
+        {
+          "id": "37b2c9b8-4e87-43de-8bdc-9d70a9391f87",
+          "name": "Yücel",
+          "surname": "Kaçar",
+          "role": "Donatan, Vekili Veya Tekne Sorumlusu",
+          "phone": "",
+          "sort_order": 3
+        },
+        {
+          "id": "d4b9f969-ba25-428c-91b7-2e9c482f0b61",
+          "name": "Hasan",
+          "surname": "Gül",
+          "role": "Gemici",
+          "phone": "0537 511 28 73",
+          "sort_order": 4
+        },
+        {
+          "id": "66e6df36-2272-4155-946c-292e2330f8c9",
+          "name": "Oğuzhan",
+          "surname": "Uyduran",
+          "role": "Gemici",
+          "phone": "0544 258 44 15",
+          "sort_order": 5
+        },
+        {
+          "id": "05897abf-87b0-4479-9819-684a3a37e0eb",
+          "name": "Osman",
+          "surname": "Kütük",
+          "role": "Gemici",
+          "phone": "0534 890 27 63",
+          "sort_order": 6
+        }
+      ]
+    },
+    {
       "id": "494047cf-71f2-495c-802a-0504c6bc8cf2",
       "name": "Zulal(my)",
       "captain_title": "KAPTAN",
@@ -1610,28 +1672,6 @@
       ]
     },
     {
-      "id": "boat_89d14f79-ff7a-4119-9040-a09d7a04569b",
-      "name": "Escape 1 (mb)",
-      "captain_title": "KAPTAN",
-      "captain_name": "Yücel",
-      "captain_surname": "Kaçar",
-      "notes": "Çekek Sahası Yerleşim Planı [X: 1069, Y: 361]",
-      "image_url": "",
-      "form_date": "2026-11-07",
-      "created_at": "2026-11-07T11:58:47.900Z",
-      "updated_at": "2026-11-16T05:32:16.776Z",
-      "crew": [
-        {
-          "id": "9c5ea99f-b19d-4c88-82a1-0ae241d98404",
-          "name": "Yücel",
-          "surname": "Kaçar",
-          "role": "Kaptan",
-          "phone": "0537 472 93 56",
-          "sort_order": 1
-        }
-      ]
-    },
-    {
       "id": "5dccbdd8-2e18-4590-9ec4-8b40cc6b94ca",
       "name": "Eylül (md)",
       "captain_title": "KAPTAN",
@@ -2982,5 +3022,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-02T10:36:25.061Z"
+  "last_backup_at": "2026-12-02T10:38:27.533Z"
 }
