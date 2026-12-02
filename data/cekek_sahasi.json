@@ -123,11 +123,11 @@
     },
     {
       "id": "boat_dac5bafe-cd86-4ec7-a05b-820f2f7537e5",
-      "top": 55.3879,
-      "left": 611.298,
+      "top": 874.431,
+      "left": 1561.42,
       "name": "ADIR (Y)",
       "scale": 0.7000000000000001,
-      "rotation": 91
+      "rotation": 114
     },
     {
       "id": "boat_e01b0bab-2e1a-4302-bd43-12aeb25ce318",
@@ -732,7 +732,25 @@
       "scale": 0.7,
       "rotation": 331,
       "linkedBoatId": "e7d2bb2e-19ec-497f-a73b-59d2cbff37f0"
+    },
+    {
+      "id": "boat_c0c3e437-261e-43e5-930d-4fc7c47b5e46",
+      "name": "Semu 1",
+      "left": 808.237,
+      "top": 51.9042,
+      "scale": 0.7,
+      "rotation": 90,
+      "linkedBoatId": "c8b5dd67-e008-4054-8029-bd615d559b65"
+    },
+    {
+      "id": "boat_7212af67-7077-40a1-b19f-09f02be1cf2c",
+      "name": "PRINCESS AYLA(MY)",
+      "left": 1894.24,
+      "top": 510.471,
+      "scale": 0.7,
+      "rotation": 0,
+      "linkedBoatId": "4e9d29e2-d849-4730-a1d7-6d31e49f1ae7"
     }
   ],
-  "updated_at": "2026-12-01T07:04:00.845Z"
+  "updated_at": "2026-12-02T08:00:52.348Z"
 }

@@ -1,6 +1,36 @@
 {
   "boats": [
     {
+      "id": "f81801fa-f74a-48f5-9e09-30885a7b9fe7",
+      "name": "Asiye (cat)",
+      "captain_title": "KAPTAN",
+      "captain_name": "Aytu",
+      "captain_surname": "Aslan",
+      "notes": "",
+      "image_url": "",
+      "form_date": "2026-12-02",
+      "created_at": "2026-12-02T06:00:26.441Z",
+      "updated_at": "2026-12-02T06:00:26.441Z",
+      "crew": [
+        {
+          "id": "73a80eee-6403-4b65-9328-ed197a1d112e",
+          "name": "Aytu",
+          "surname": "Aslan",
+          "role": "Kaptan",
+          "phone": "0539 833 50 70",
+          "sort_order": 1
+        },
+        {
+          "id": "76913a30-5f66-4f23-b7a3-c50e02187e9c",
+          "name": "Ali Berke",
+          "surname": "Aydın",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 2
+        }
+      ]
+    },
+    {
       "id": "c8b5dd67-e008-4054-8029-bd615d559b65",
       "name": "Semu 1",
       "captain_title": "KAPTAN",
@@ -2523,31 +2553,15 @@
       "image_url": "",
       "form_date": "2026-11-03",
       "created_at": "2026-11-03T10:31:38.719Z",
-      "updated_at": "2026-11-09T09:24:43.268Z",
+      "updated_at": "2026-12-02T08:24:38.421Z",
       "crew": [
         {
-          "id": "35c86a90-93b1-44b2-a234-6fb8e578e01a",
-          "name": "Tolga",
-          "surname": "Bozdemir",
-          "role": "Gemici",
-          "phone": "0554 700 31 41",
-          "sort_order": 1
-        },
-        {
-          "id": "f4a62553-3fb9-43a4-89f9-dd21f772ff0e",
-          "name": "Anıl",
-          "surname": "Umut Deniz",
-          "role": "Gemici",
-          "phone": "0501 603 55 34",
-          "sort_order": 2
-        },
-        {
-          "id": "9e50e6df-c8ee-4f37-ba58-0c8686c626fc",
+          "id": "23129b56-daab-404d-99a1-9ae7c4b1cbea",
           "name": "Meriç",
           "surname": "Yazkan",
           "role": "Gemici",
           "phone": "0530 687 15 29",
-          "sort_order": 3
+          "sort_order": 1
         }
       ]
     },
@@ -2885,6 +2899,26 @@
   ],
   "reminders": [
     {
+      "id": "486fada7-783c-4594-83b5-87ed4a0d31ee",
+      "title": "Kaptan ile iletişime geçilecek",
+      "notes": "Çalışma var",
+      "boat_id": "dc4d94ca-327a-47a8-8c18-bc3936e81d28",
+      "boat_name": "Koralle",
+      "contact_name": "Kemal Bicak",
+      "contact_phone": "0533 164 27 88",
+      "captain_name": "Kemal Bicak",
+      "captain_phone": "0533 164 27 88",
+      "due_at": "2026-12-02T08:33:00.000Z",
+      "repeat": "none",
+      "priority": "normal",
+      "completed": false,
+      "completed_at": null,
+      "notified_at": null,
+      "notified_due_at": null,
+      "created_at": "2026-12-02T08:04:25.774Z",
+      "updated_at": "2026-12-02T08:04:25.774Z"
+    },
+    {
       "id": "d79375db-b171-4f43-89c7-dbe4fe4c30a5",
       "title": "Ramazan yavuz çalışma saati bildirilecek",
       "notes": "",
@@ -2902,5 +2936,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-01T10:41:21.164Z"
+  "last_backup_at": "2026-12-02T08:28:27.986Z"
 }

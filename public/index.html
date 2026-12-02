@@ -1498,7 +1498,7 @@
     // Register Service Worker for Offline PWA support
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=23').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=24').then(reg => {
           reg.update().catch(() => {});
         }).catch(err => {
           console.warn('SW kaydı başarısız:', err);
@@ -3555,63 +3555,55 @@
     }
 
     function openReminderModal(editId = null, preselectBoatId = '') {
-      requireAdminPassword(() => {
-        editingReminderId = editId;
-        populateReminderBoatSelect(preselectBoatId);
+      editingReminderId = editId;
+      populateReminderBoatSelect(preselectBoatId);
 
-        const titleEl = document.getElementById('reminder-modal-title');
-        const saveBtnText = document.getElementById('reminder-save-btn-text');
-        const titleInput = document.getElementById('reminder-title-input');
-        const boatSelect = document.getElementById('reminder-boat-select');
-        const contactInput = document.getElementById('reminder-contact-input');
-        const dueInput = document.getElementById('reminder-due-input');
-        const prioritySelect = document.getElementById('reminder-priority-select');
-        const repeatSelect = document.getElementById('reminder-repeat-select');
-        const notesInput = document.getElementById('reminder-notes-input');
+      const titleEl = document.getElementById('reminder-modal-title');
+      const saveBtnText = document.getElementById('reminder-save-btn-text');
+      const titleInput = document.getElementById('reminder-title-input');
+      const boatSelect = document.getElementById('reminder-boat-select');
+      const contactInput = document.getElementById('reminder-contact-input');
+      const dueInput = document.getElementById('reminder-due-input');
+      const prioritySelect = document.getElementById('reminder-priority-select');
+      const repeatSelect = document.getElementById('reminder-repeat-select');
+      const notesInput = document.getElementById('reminder-notes-input');
 
-        if (editId) {
-          const rem = allReminders.find(r => r.id === editId);
-          if (!rem) return;
-          titleEl.innerText = 'Görevi & Hatırlatmayı Düzenle';
-          saveBtnText.innerText = 'Değişiklikleri Kaydet';
-          titleInput.value = rem.title || '';
-          boatSelect.value = rem.boat_id || '';
-          contactInput.value = [rem.contact_name, rem.contact_phone].filter(Boolean).join(' - ');
-          dueInput.value = toLocalDatetimeInputValue(new Date(rem.due_at));
-          prioritySelect.value = rem.priority || 'normal';
-          repeatSelect.value = rem.repeat || 'none';
-          notesInput.value = rem.notes || '';
-        } else {
-          titleEl.innerText = 'Yeni Görev & Sesli Hatırlatma';
-          saveBtnText.innerText = 'Hatırlatmayı Kur';
-          titleInput.value = '';
-          boatSelect.value = preselectBoatId || '';
-          contactInput.value = '';
-          if (preselectBoatId) {
-            onReminderBoatChange();
-          }
-          // Default: 30 minutes from now
-          const defaultTime = new Date(Date.now() + 30 * 60 * 1000);
-          dueInput.value = toLocalDatetimeInputValue(defaultTime);
-          prioritySelect.value = 'normal';
-          repeatSelect.value = 'none';
-          notesInput.value = '';
+      if (editId) {
+        const rem = allReminders.find(r => r.id === editId);
+        if (!rem) return;
+        titleEl.innerText = 'Görevi & Hatırlatmayı Düzenle';
+        saveBtnText.innerText = 'Değişiklikleri Kaydet';
+        titleInput.value = rem.title || '';
+        boatSelect.value = rem.boat_id || '';
+        contactInput.value = [rem.contact_name, rem.contact_phone].filter(Boolean).join(' - ');
+        dueInput.value = toLocalDatetimeInputValue(new Date(rem.due_at));
+        prioritySelect.value = rem.priority || 'normal';
+        repeatSelect.value = rem.repeat || 'none';
+        notesInput.value = rem.notes || '';
+      } else {
+        titleEl.innerText = 'Yeni Görev & Sesli Hatırlatma';
+        saveBtnText.innerText = 'Hatırlatmayı Kur';
+        titleInput.value = '';
+        boatSelect.value = preselectBoatId || '';
+        contactInput.value = '';
+        if (preselectBoatId) {
+          onReminderBoatChange();
         }
+        // Default: 30 minutes from now
+        const defaultTime = new Date(Date.now() + 30 * 60 * 1000);
+        dueInput.value = toLocalDatetimeInputValue(defaultTime);
+        prioritySelect.value = 'normal';
+        repeatSelect.value = 'none';
+        notesInput.value = '';
+      }
 
-        document.getElementById('reminder-modal').classList.remove('hidden');
-        setTimeout(() => titleInput.focus(), 80);
-      });
+      document.getElementById('reminder-modal').classList.remove('hidden');
+      setTimeout(() => titleInput.focus(), 80);
     }
 
     function closeReminderModal() {
       editingReminderId = null;
       document.getElementById('reminder-modal').classList.add('hidden');
-    }
-
-    function handleReminderUnauthorized(retryCallback) {
-      sessionAdminPassword = '';
-      try { sessionStorage.removeItem('marina_admin_pwd'); } catch (e) {}
-      requireAdminPassword(retryCallback);
     }
 
     async function saveReminder(event) {
@@ -3652,8 +3644,7 @@
         contact_phone: contactPhone,
         due_at: new Date(dueLocalVal).toISOString(),
         priority,
-        repeat,
-        adminPassword: sessionAdminPassword
+        repeat
       };
 
       try {
@@ -3666,15 +3657,10 @@
         const res = await fetch(url, {
           method,
           headers: {
-            'Content-Type': 'application/json',
-            'x-admin-password': sessionAdminPassword
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify(payload)
         });
-        if (res.status === 401) {
-          handleReminderUnauthorized(() => saveReminder(null));
-          return;
-        }
         const result = await res.json();
         if (!res.ok) throw new Error(result.error || 'Hatırlatma kaydedilemedi');
 
@@ -3687,122 +3673,93 @@
     }
 
     async function toggleReminderComplete(reminderId) {
-      requireAdminPassword(async () => {
-        const rem = allReminders.find(r => r.id === reminderId);
-        if (!rem) return;
+      const rem = allReminders.find(r => r.id === reminderId);
+      if (!rem) return;
 
-        // If it's a recurring reminder and being completed, advance to next cycle
-        if (!rem.completed && rem.repeat && rem.repeat !== 'none') {
-          const nextDue = new Date(rem.due_at);
-          if (rem.repeat === 'daily') nextDue.setDate(nextDue.getDate() + 1);
-          else if (rem.repeat === 'weekly') nextDue.setDate(nextDue.getDate() + 7);
-          else if (rem.repeat === 'monthly') nextDue.setMonth(nextDue.getMonth() + 1);
-
-          try {
-            const res = await fetch(`/api/reminders/${reminderId}`, {
-              method: 'PUT',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-admin-password': sessionAdminPassword
-              },
-              body: JSON.stringify({
-                due_at: nextDue.toISOString(),
-                notified_at: null,
-                completed: false,
-                adminPassword: sessionAdminPassword
-              })
-            });
-            if (res.status === 401) {
-              handleReminderUnauthorized(() => toggleReminderComplete(reminderId));
-              return;
-            }
-            if (res.ok) {
-              showToast(`🔄 Tekrarlayan görev bir sonraki tarihe (${formatDateTimeTr(nextDue.toISOString())}) aktarıldı.`);
-              await loadData();
-            }
-          } catch (e) {
-            showToast('Güncelleme hatası', true);
-          }
-          return;
-        }
+      // If it's a recurring reminder and being completed, advance to next cycle
+      if (!rem.completed && rem.repeat && rem.repeat !== 'none') {
+        const nextDue = new Date(rem.due_at);
+        if (rem.repeat === 'daily') nextDue.setDate(nextDue.getDate() + 1);
+        else if (rem.repeat === 'weekly') nextDue.setDate(nextDue.getDate() + 7);
+        else if (rem.repeat === 'monthly') nextDue.setMonth(nextDue.getMonth() + 1);
 
         try {
           const res = await fetch(`/api/reminders/${reminderId}`, {
             method: 'PUT',
             headers: {
-              'Content-Type': 'application/json',
-              'x-admin-password': sessionAdminPassword
+              'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-              completed: !rem.completed,
-              adminPassword: sessionAdminPassword
+              due_at: nextDue.toISOString(),
+              notified_at: null,
+              completed: false
             })
           });
-          if (res.status === 401) {
-            handleReminderUnauthorized(() => toggleReminderComplete(reminderId));
-            return;
-          }
           if (res.ok) {
-            showToast(!rem.completed ? '✅ Görev tamamlandı!' : 'Görev tekrar bekleyenlere alındı.');
+            showToast(`🔄 Tekrarlayan görev bir sonraki tarihe (${formatDateTimeTr(nextDue.toISOString())}) aktarıldı.`);
             await loadData();
           }
         } catch (e) {
-          showToast('İşlem başarısız', true);
+          showToast('Güncelleme hatası', true);
         }
-      });
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/reminders/${reminderId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            completed: !rem.completed
+          })
+        });
+        if (res.ok) {
+          showToast(!rem.completed ? '✅ Görev tamamlandı!' : 'Görev tekrar bekleyenlere alındı.');
+          await loadData();
+        }
+      } catch (e) {
+        showToast('İşlem başarısız', true);
+      }
     }
 
     async function snoozeReminder(reminderId, minutes = 15) {
-      requireAdminPassword(async () => {
-        const newDue = new Date(Date.now() + minutes * 60 * 1000).toISOString();
-        try {
-          const res = await fetch(`/api/reminders/${reminderId}`, {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-admin-password': sessionAdminPassword
-            },
-            body: JSON.stringify({
-              due_at: newDue,
-              notified_at: null,
-              completed: false,
-              adminPassword: sessionAdminPassword
-            })
-          });
-          if (res.status === 401) {
-            handleReminderUnauthorized(() => snoozeReminder(reminderId, minutes));
-            return;
-          }
-          if (res.ok) {
-            showToast(`💤 Görev ${minutes} dakika ertelendi.`);
-            await loadData();
-          }
-        } catch (e) {
-          showToast('Erteleme başarısız', true);
+      const newDue = new Date(Date.now() + minutes * 60 * 1000).toISOString();
+      try {
+        const res = await fetch(`/api/reminders/${reminderId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            due_at: newDue,
+            notified_at: null,
+            completed: false
+          })
+        });
+        if (res.ok) {
+          showToast(`💤 Görev ${minutes} dakika ertelendi.`);
+          await loadData();
         }
-      });
+      } catch (e) {
+        showToast('Erteleme başarısız', true);
+      }
     }
 
     async function deleteReminder(reminderId) {
-      requireAdminPassword(async () => {
-        if (!confirm('Bu görevi ve hatırlatmayı silmek istediğinize emin misiniz?')) return;
-        try {
-          const res = await fetch(`/api/reminders/${reminderId}`, {
-            method: 'DELETE',
-            headers: { 'x-admin-password': sessionAdminPassword }
-          });
-          if (res.status === 401) {
-            handleReminderUnauthorized(() => deleteReminder(reminderId));
-            return;
-          }
-          if (res.ok) {
-            showToast('Görev silindi.');
-            await loadData();
-          }
-        } catch (e) {
-          showToast('Silme başarısız', true);
+      if (!confirm('Bu görevi ve hatırlatmayı silmek istediğinize emin misiniz?')) return;
+      try {
+        const res = await fetch(`/api/reminders/${reminderId}`, {
+          method: 'DELETE'
+        });
+        if (res.ok) {
+          showToast('Görev silindi.');
+          await loadData();
         }
-      });
+      } catch (e) {
+        showToast('Silme başarısız', true);
+      }
     }
 
     // Active Alarm Modal & Loop

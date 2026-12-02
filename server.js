@@ -1420,15 +1420,10 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // API: POST /api/reminders (Create a task / reminder - Password Protected)
+    // API: POST /api/reminders (Create a task / reminder - Open to all users)
     if (req.method === 'POST' && pathname === '/api/reminders') {
       if (!checkRateLimit(req, res, 'write-reminders', 200, 5 * 60 * 1000)) return;
       const body = await parseJsonBody(req, 256 * 1024);
-      if (!verifyAdminReq(body)) {
-        res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ error: 'Yetkisiz erişim: Görev eklemek için yönetici şifresi gereklidir.' }));
-        return;
-      }
 
       const title = String(body.title || '').trim().slice(0, 200);
       if (!title) {
@@ -1483,14 +1478,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       const body = await parseJsonBody(req, 256 * 1024);
-      // Only allow unauthenticated update if it is purely marking notified_at when an alarm rings
-      const bodyKeys = Object.keys(body || {});
-      const isOnlyNotifiedAt = bodyKeys.length === 1 && (bodyKeys[0] === 'notified_at' || bodyKeys[0] === 'notified_due_at');
-      if (!isOnlyNotifiedAt && !verifyAdminReq(body)) {
-        res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ error: 'Yetkisiz erişim: Görev düzenlemek için yönetici şifresi gereklidir.' }));
-        return;
-      }
 
       const existing = inMemoryDb.reminders[idx];
       const nowIso = new Date().toISOString();
@@ -1526,13 +1513,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // API: DELETE /api/reminders/:id (Password Protected)
+    // API: DELETE /api/reminders/:id (Open to all users)
     if (req.method === 'DELETE' && pathname.startsWith('/api/reminders/')) {
-      if (!verifyAdminReq(null)) {
-        res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ error: 'Yetkisiz erişim: Görev silmek için yönetici şifresi gereklidir.' }));
-        return;
-      }
       const remId = pathname.replace('/api/reminders/', '');
       if (Array.isArray(inMemoryDb.reminders)) {
         const idx = inMemoryDb.reminders.findIndex(r => r.id === remId);
