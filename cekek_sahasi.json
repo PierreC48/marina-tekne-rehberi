@@ -754,12 +754,12 @@
     {
       "id": "boat_faf38f49-1889-4f75-b618-0ba7c9787a16",
       "name": "ASİYE(CAT)",
-      "left": 653,
-      "top": 340.941,
+      "left": 615.353,
+      "top": 65.6469,
       "scale": 0.7,
       "rotation": 0,
       "linkedBoatId": "f81801fa-f74a-48f5-9e09-30885a7b9fe7"
     }
   ],
-  "updated_at": "2026-12-02T10:17:02.385Z"
+  "updated_at": "2026-12-02T10:17:15.330Z"
 }
