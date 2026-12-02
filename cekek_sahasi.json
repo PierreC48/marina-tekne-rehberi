@@ -741,7 +741,16 @@
       "scale": 0.7,
       "rotation": 90,
       "linkedBoatId": "c8b5dd67-e008-4054-8029-bd615d559b65"
+    },
+    {
+      "id": "boat_7212af67-7077-40a1-b19f-09f02be1cf2c",
+      "name": "PRINCESS AYLA(MY)",
+      "left": 1446,
+      "top": 534,
+      "scale": 0.7,
+      "rotation": 0,
+      "linkedBoatId": "4e9d29e2-d849-4730-a1d7-6d31e49f1ae7"
     }
   ],
-  "updated_at": "2026-12-02T07:06:22.241Z"
+  "updated_at": "2026-12-02T08:00:48.488Z"
 }
