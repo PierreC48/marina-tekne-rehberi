@@ -755,12 +755,12 @@
     {
       "id": "boat_da7db58c-2e3e-4065-80d1-df0ef736bd51",
       "name": "ZULAL(MY)",
-      "left": 1883,
-      "top": 463,
+      "left": 1655.94,
+      "top": 685.353,
       "scale": 0.7,
       "rotation": 0,
       "linkedBoatId": "494047cf-71f2-495c-802a-0504c6bc8cf2"
     }
   ],
-  "updated_at": "2026-12-02T11:20:45.337Z"
+  "updated_at": "2026-12-02T11:20:48.748Z"
 }
