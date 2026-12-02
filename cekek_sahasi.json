@@ -750,7 +750,16 @@
       "scale": 0.7,
       "rotation": 0,
       "linkedBoatId": "4e9d29e2-d849-4730-a1d7-6d31e49f1ae7"
+    },
+    {
+      "id": "boat_faf38f49-1889-4f75-b618-0ba7c9787a16",
+      "name": "ASİYE(CAT)",
+      "left": 1153,
+      "top": 588,
+      "scale": 0.7,
+      "rotation": 0,
+      "linkedBoatId": "f81801fa-f74a-48f5-9e09-30885a7b9fe7"
     }
   ],
-  "updated_at": "2026-12-02T08:00:52.348Z"
+  "updated_at": "2026-12-02T10:17:00.225Z"
 }
