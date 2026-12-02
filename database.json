@@ -1,6 +1,36 @@
 {
   "boats": [
     {
+      "id": "f81801fa-f74a-48f5-9e09-30885a7b9fe7",
+      "name": "Asiye (cat)",
+      "captain_title": "KAPTAN",
+      "captain_name": "Aytu",
+      "captain_surname": "Aslan",
+      "notes": "",
+      "image_url": "",
+      "form_date": "2026-12-02",
+      "created_at": "2026-12-02T06:00:26.441Z",
+      "updated_at": "2026-12-02T06:00:26.441Z",
+      "crew": [
+        {
+          "id": "73a80eee-6403-4b65-9328-ed197a1d112e",
+          "name": "Aytu",
+          "surname": "Aslan",
+          "role": "Kaptan",
+          "phone": "0539 833 50 70",
+          "sort_order": 1
+        },
+        {
+          "id": "76913a30-5f66-4f23-b7a3-c50e02187e9c",
+          "name": "Ali Berke",
+          "surname": "Aydın",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 2
+        }
+      ]
+    },
+    {
       "id": "c8b5dd67-e008-4054-8029-bd615d559b65",
       "name": "Semu 1",
       "captain_title": "KAPTAN",
@@ -2902,5 +2932,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-01T16:42:39.694Z"
+  "last_backup_at": "2026-12-02T06:00:26.453Z"
 }
