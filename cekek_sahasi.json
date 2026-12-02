@@ -127,7 +127,7 @@
       "left": 1563.13,
       "name": "ADIR (Y)",
       "scale": 0.7000000000000001,
-      "rotation": 91
+      "rotation": 114
     },
     {
       "id": "boat_e01b0bab-2e1a-4302-bd43-12aeb25ce318",
@@ -743,5 +743,5 @@
       "linkedBoatId": "c8b5dd67-e008-4054-8029-bd615d559b65"
     }
   ],
-  "updated_at": "2026-12-02T07:05:55.105Z"
+  "updated_at": "2026-12-02T07:05:58.683Z"
 }
