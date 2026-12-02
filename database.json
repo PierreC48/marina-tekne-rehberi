@@ -2915,6 +2915,26 @@
   ],
   "reminders": [
     {
+      "id": "486fada7-783c-4594-83b5-87ed4a0d31ee",
+      "title": "Kaptan ile iletişime geçilecek",
+      "notes": "Çalışma var",
+      "boat_id": "dc4d94ca-327a-47a8-8c18-bc3936e81d28",
+      "boat_name": "Koralle",
+      "contact_name": "Kemal Bicak",
+      "contact_phone": "0533 164 27 88",
+      "captain_name": "Kemal Bicak",
+      "captain_phone": "0533 164 27 88",
+      "due_at": "2026-12-02T08:33:00.000Z",
+      "repeat": "none",
+      "priority": "normal",
+      "completed": false,
+      "completed_at": null,
+      "notified_at": null,
+      "notified_due_at": null,
+      "created_at": "2026-12-02T08:04:25.774Z",
+      "updated_at": "2026-12-02T08:04:25.774Z"
+    },
+    {
       "id": "d79375db-b171-4f43-89c7-dbe4fe4c30a5",
       "title": "Ramazan yavuz çalışma saati bildirilecek",
       "notes": "",
@@ -2932,5 +2952,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-02T06:00:26.453Z"
+  "last_backup_at": "2026-12-02T08:04:25.863Z"
 }
