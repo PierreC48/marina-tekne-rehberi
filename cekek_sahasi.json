@@ -279,7 +279,7 @@
       "left": 380.028,
       "name": "HEY TEACHER (Y)",
       "scale": 0.7000000000000001,
-      "rotation": 89
+      "rotation": 118
     },
     {
       "id": "boat_446058b1-bb0f-4326-ad5c-0aaadcd10950",
@@ -761,5 +761,5 @@
       "linkedBoatId": "f81801fa-f74a-48f5-9e09-30885a7b9fe7"
     }
   ],
-  "updated_at": "2026-12-02T10:17:42.506Z"
+  "updated_at": "2026-12-02T10:17:45.774Z"
 }
