@@ -10,10 +10,10 @@
       "image_url": "",
       "form_date": "2026-12-02",
       "created_at": "2026-11-07T11:58:47.900Z",
-      "updated_at": "2026-12-02T10:38:27.498Z",
+      "updated_at": "2026-12-02T10:38:40.448Z",
       "crew": [
         {
-          "id": "998c6050-abdf-454c-9630-53451d506331",
+          "id": "3fccc44d-9406-4778-a518-12f8316db5fe",
           "name": "Kemal",
           "surname": "Tokgöz",
           "role": "Kaptan",
@@ -21,7 +21,7 @@
           "sort_order": 1
         },
         {
-          "id": "9c5ea99f-b19d-4c88-82a1-0ae241d98404",
+          "id": "db56ce9e-02b2-4f96-917a-78f0149f9a1e",
           "name": "Yücel",
           "surname": "Kaçar",
           "role": "Kaptan",
@@ -29,36 +29,28 @@
           "sort_order": 2
         },
         {
-          "id": "37b2c9b8-4e87-43de-8bdc-9d70a9391f87",
-          "name": "Yücel",
-          "surname": "Kaçar",
-          "role": "Donatan, Vekili Veya Tekne Sorumlusu",
-          "phone": "",
-          "sort_order": 3
-        },
-        {
-          "id": "d4b9f969-ba25-428c-91b7-2e9c482f0b61",
+          "id": "044fb9ba-5f59-45ea-80e9-9a26cdc2d023",
           "name": "Hasan",
           "surname": "Gül",
           "role": "Gemici",
           "phone": "0537 511 28 73",
-          "sort_order": 4
+          "sort_order": 3
         },
         {
-          "id": "66e6df36-2272-4155-946c-292e2330f8c9",
+          "id": "2b7861b4-8767-4c42-bde5-8aaea72ff697",
           "name": "Oğuzhan",
           "surname": "Uyduran",
           "role": "Gemici",
           "phone": "0544 258 44 15",
-          "sort_order": 5
+          "sort_order": 4
         },
         {
-          "id": "05897abf-87b0-4479-9819-684a3a37e0eb",
+          "id": "6e966592-1486-4f9f-bd21-586e727622ea",
           "name": "Osman",
           "surname": "Kütük",
           "role": "Gemici",
           "phone": "0534 890 27 63",
-          "sort_order": 6
+          "sort_order": 5
         }
       ]
     },
@@ -3022,5 +3014,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-02T10:38:27.533Z"
+  "last_backup_at": "2026-12-02T10:38:40.461Z"
 }
