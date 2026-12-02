@@ -1,6 +1,52 @@
 {
   "boats": [
     {
+      "id": "494047cf-71f2-495c-802a-0504c6bc8cf2",
+      "name": "Zulal(my)",
+      "captain_title": "KAPTAN",
+      "captain_name": "Aydın",
+      "captain_surname": "Kalyoncu",
+      "notes": "",
+      "image_url": "",
+      "form_date": "2026-12-02",
+      "created_at": "2026-12-02T10:36:25.048Z",
+      "updated_at": "2026-12-02T10:36:25.048Z",
+      "crew": [
+        {
+          "id": "05eb7167-4286-49a3-808b-51a1ede5509a",
+          "name": "Cemil",
+          "surname": "Büyük",
+          "role": "Kaptan",
+          "phone": "0533 088 14 53",
+          "sort_order": 1
+        },
+        {
+          "id": "b1fbf88b-18dd-4ff1-bf78-615b004a2d2f",
+          "name": "Aydın",
+          "surname": "Kalyoncu",
+          "role": "Donatan, Vekili Veya Tekne Sorumlusu",
+          "phone": "0533 340 02 35",
+          "sort_order": 2
+        },
+        {
+          "id": "96507259-14f5-4cd5-aca7-806ebf92edb8",
+          "name": "Alihan",
+          "surname": "Babal",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 3
+        },
+        {
+          "id": "5a07729f-407f-4521-a291-cff7cbeca4df",
+          "name": "Can",
+          "surname": "Meriç",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 4
+        }
+      ]
+    },
+    {
       "id": "f81801fa-f74a-48f5-9e09-30885a7b9fe7",
       "name": "Asiye (cat)",
       "captain_title": "KAPTAN",
@@ -2936,5 +2982,5 @@
       "updated_at": "2026-11-05T10:06:20.251Z"
     }
   ],
-  "last_backup_at": "2026-12-02T08:40:07.032Z"
+  "last_backup_at": "2026-12-02T10:36:25.061Z"
 }
