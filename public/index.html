@@ -259,6 +259,11 @@
 
     </div>
 
+    <!-- CLOUD BACKUP HEALTH WARNING BANNER (Only shown if cloud persistence fails) -->
+    <div id="cloud-backup-warning" class="hidden bg-rose-600 text-white text-xs font-bold px-4 py-2 text-center shadow-md">
+      ⚠ Bulut yedeklemesi başarısız! Verilerinizi korumak için lütfen teknik desteğe bildirin.
+    </div>
+
     <!-- TABS & LIVE SEARCH -->
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-3 space-y-2.5">
       
@@ -1498,7 +1503,7 @@
     // Register Service Worker for Offline PWA support
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=24').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=25').then(reg => {
           reg.update().catch(() => {});
         }).catch(err => {
           console.warn('SW kaydı başarısız:', err);
@@ -5418,10 +5423,25 @@
       } else if (params.get('tab') === 'cekek') {
         switchTab('cekek');
       }
+      async function checkCloudBackupHealth() {
+        try {
+          const r = await fetch('/api/health?t=' + Date.now());
+          if (!r.ok) return;
+          const h = await r.json();
+          const banner = document.getElementById('cloud-backup-warning');
+          if (banner) {
+            banner.classList.toggle('hidden', h.ok !== false);
+          }
+        } catch (e) {}
+      }
       updateGlobalNotificationUI();
       loadData();
+      checkCloudBackupHealth();
       setInterval(() => {
-        if (!document.hidden) loadData();
+        if (!document.hidden) {
+          loadData();
+          checkCloudBackupHealth();
+        }
       }, 30000);
       window.addEventListener('focus', () => { if (!document.hidden) loadData(); });
       document.addEventListener('visibilitychange', () => { if (!document.hidden) loadData(); });

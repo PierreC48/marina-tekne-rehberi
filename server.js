@@ -327,67 +327,161 @@ function saveCekekDb(triggerSync = true) {
   }
 }
 
-async function syncCekekToCloud() {
-  if (!GITHUB_TOKEN || !inMemoryCekekDb) return;
+const SUPABASE_REHBER_ROW_ID = '__app_rehber_db__';
+const SUPABASE_CEKEK_ROW_ID = '__app_cekek_db__';
+
+const cloudBackupStatus = {
+  rehberOk: true,
+  cekekOk: true,
+  lastSuccessAt: null,
+  lastError: null,
+  provider: 'supabase-postgres'
+};
+
+async function saveSnapshotToSupabaseDb(rowId, dataObj) {
   try {
-    const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_CEKEK_FILE}`;
-    let sha = null;
-    const getRes = await fetch(`${url}?ref=${GITHUB_BRANCH}`, {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/marina_boats?on_conflict=id`, {
+      method: 'POST',
       headers: {
-        Authorization: `Bearer ${GITHUB_TOKEN}`,
-        'User-Agent': 'Marina-App'
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify([{ id: rowId, data: dataObj }])
+    });
+    if (!res.ok) {
+      const errTxt = (await res.text()).slice(0, 200);
+      return { ok: false, error: `Supabase HTTP ${res.status}: ${errTxt}` };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+async function fetchSnapshotFromSupabaseDb(rowId) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/marina_boats?id=eq.${encodeURIComponent(rowId)}&select=data`, {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`
       }
     });
-    if (getRes.ok) {
-      const d = await getRes.json();
-      sha = d.sha;
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+      return rows[0].data;
     }
-
-    const payload = {
-      message: `Otomatik Çekek Sahası Yedeği (${new Date().toISOString()})`,
-      branch: GITHUB_BRANCH,
-      content: Buffer.from(JSON.stringify(inMemoryCekekDb, null, 2)).toString('base64'),
-      sha: sha || undefined
-    };
-
-    await fetch(url, {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${GITHUB_TOKEN}`,
-        'User-Agent': 'Marina-App',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    });
-    console.log('✓ Çekek Sahası GitHub data-storage dalına kaydedildi.');
   } catch (err) {
-    console.warn('Çekek Sahası GitHub yedekleme uyarısı:', err.message);
+    console.warn(`Supabase Postgres (${rowId}) okuma uyarısı:`, err.message);
+  }
+  return null;
+}
+
+async function syncCekekToCloud() {
+  if (!inMemoryCekekDb) return;
+  let anyOk = false;
+  let lastErr = null;
+
+  // 1. Primary: Supabase Postgres JSONB (never expires, tiny ~12 KB write only on change)
+  const sbRes = await saveSnapshotToSupabaseDb(SUPABASE_CEKEK_ROW_ID, inMemoryCekekDb);
+  if (sbRes.ok) {
+    anyOk = true;
+    console.log('✓ Çekek Sahası kalıcı veritabanına (Supabase Postgres) kaydedildi.');
+  } else {
+    lastErr = sbRes.error;
+    console.warn('Çekek Sahası Supabase Postgres yedekleme uyarısı:', sbRes.error);
+  }
+
+  // 2. Secondary: GitHub data-storage branch (best-effort if token is valid)
+  if (GITHUB_TOKEN) {
+    try {
+      const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_CEKEK_FILE}`;
+      let sha = null;
+      const getRes = await fetch(`${url}?ref=${GITHUB_BRANCH}`, {
+        headers: {
+          Authorization: `Bearer ${GITHUB_TOKEN}`,
+          'User-Agent': 'Marina-App'
+        }
+      });
+      if (getRes.ok) {
+        const d = await getRes.json();
+        sha = d.sha;
+      }
+
+      const payload = {
+        message: `Otomatik Çekek Sahası Yedeği (${new Date().toISOString()})`,
+        branch: GITHUB_BRANCH,
+        content: Buffer.from(JSON.stringify(inMemoryCekekDb, null, 2)).toString('base64'),
+        sha: sha || undefined
+      };
+
+      const putRes = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${GITHUB_TOKEN}`,
+          'User-Agent': 'Marina-App',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      if (putRes.ok) {
+        anyOk = true;
+        console.log('✓ Çekek Sahası GitHub data-storage dalına kaydedildi.');
+      }
+    } catch (err) {
+      if (!lastErr) lastErr = err.message;
+      console.warn('Çekek Sahası GitHub yedekleme uyarısı:', err.message);
+    }
+  }
+
+  cloudBackupStatus.cekekOk = anyOk;
+  if (anyOk) {
+    cloudBackupStatus.lastSuccessAt = new Date().toISOString();
+    if (cloudBackupStatus.rehberOk) cloudBackupStatus.lastError = null;
+  } else {
+    cloudBackupStatus.lastError = lastErr || 'Çekek bulut yedeklemesi başarısız';
   }
 }
 
 async function fetchCloudCekekDb() {
-  if (!GITHUB_TOKEN) return null;
-  try {
-    const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_CEKEK_FILE}?ref=${GITHUB_BRANCH}`;
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${GITHUB_TOKEN}`,
-        'User-Agent': 'Marina-App'
-      }
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const content = Buffer.from(data.content, 'base64').toString('utf-8');
-      const parsed = JSON.parse(content);
-      if (parsed && Array.isArray(parsed.boats)) {
-        console.log(`☁️ GitHub data-storage dalından ${parsed.boats.length} çekek teknesi yüklendi.`);
-        return parsed;
-      }
-    }
-  } catch (err) {
-    console.warn('GitHub çekek verisi okuma uyarısı:', err.message);
+  const candidates = [];
+
+  // 1. Primary: Supabase Postgres JSONB
+  const sbCekek = await fetchSnapshotFromSupabaseDb(SUPABASE_CEKEK_ROW_ID);
+  if (sbCekek && Array.isArray(sbCekek.boats)) {
+    console.log(`☁️ Supabase Postgres kalıcı DB'den ${sbCekek.boats.length} çekek teknesi yüklendi.`);
+    candidates.push(sbCekek);
   }
-  return null;
+
+  // 2. Secondary: GitHub data-storage branch
+  if (GITHUB_TOKEN) {
+    try {
+      const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_CEKEK_FILE}?ref=${GITHUB_BRANCH}`;
+      const res = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${GITHUB_TOKEN}`,
+          'User-Agent': 'Marina-App'
+        }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const content = Buffer.from(data.content, 'base64').toString('utf-8');
+        const parsed = JSON.parse(content);
+        if (parsed && Array.isArray(parsed.boats)) {
+          console.log(`☁️ GitHub data-storage dalından ${parsed.boats.length} çekek teknesi yüklendi.`);
+          candidates.push(parsed);
+        }
+      }
+    } catch (err) {
+      console.warn('GitHub çekek verisi okuma uyarısı:', err.message);
+    }
+  }
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => new Date(b.updated_at || 0).getTime() - new Date(a.updated_at || 0).getTime());
+  return candidates[0];
 }
 
 // Read local cache
@@ -409,11 +503,18 @@ function readLocalDb() {
   }
 }
 
-// Fetch permanent database from GitHub data-storage branch
+// Fetch permanent database from Supabase Postgres & GitHub data-storage branch
 async function fetchCloudDb() {
-  const collectedBoats = [];
-  const collectedRemindersMap = new Map();
+  const candidates = [];
 
+  // 1. Primary: Supabase Postgres JSONB
+  const sbDb = await fetchSnapshotFromSupabaseDb(SUPABASE_REHBER_ROW_ID);
+  if (sbDb && Array.isArray(sbDb.boats)) {
+    console.log(`☁️ Supabase Postgres kalıcı DB'den ${sbDb.boats.length} rehber teknesi yüklendi.`);
+    candidates.push(sbDb);
+  }
+
+  // 2. Secondary: GitHub data-storage branch
   if (GITHUB_TOKEN) {
     try {
       const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_BRANCH}`;
@@ -429,10 +530,7 @@ async function fetchCloudDb() {
         const parsed = JSON.parse(content);
         if (parsed && Array.isArray(parsed.boats)) {
           console.log(`☁️ GitHub Bulut Veritabanından ${parsed.boats.length} tekne kaydı yüklendi.`);
-          collectedBoats.push(...parsed.boats);
-        }
-        if (parsed && Array.isArray(parsed.reminders)) {
-          parsed.reminders.forEach(r => { if (r && r.id && !collectedRemindersMap.has(r.id)) collectedRemindersMap.set(r.id, r); });
+          candidates.push(parsed);
         }
       }
     } catch (err) {
@@ -440,43 +538,23 @@ async function fetchCloudDb() {
     }
   }
 
-  if (collectedBoats.length > 0 || collectedRemindersMap.size > 0) {
-    return {
-      boats: deduplicateAndNormalizeBoats(collectedBoats),
-      reminders: Array.from(collectedRemindersMap.values())
-    };
-  }
-  return null;
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => new Date(b.last_backup_at || 0).getTime() - new Date(a.last_backup_at || 0).getTime());
+  const newest = candidates[0];
+  return {
+    boats: deduplicateAndNormalizeBoats(newest.boats || []),
+    reminders: Array.isArray(newest.reminders) ? newest.reminders : [],
+    last_backup_at: newest.last_backup_at || null
+  };
 }
 
-// Upload JSON file to Supabase Storage (with upsert)
-async function uploadJsonToSupabase(objectPath, dataObj) {
-  try {
-    const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${objectPath}`;
-    const jsonBuffer = Buffer.from(JSON.stringify(dataObj, null, 2), 'utf-8');
-    const res = await fetch(uploadUrl, {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        'Content-Type': 'application/json',
-        'x-upsert': 'true',
-        'cache-control': 'no-cache'
-      },
-      body: jsonBuffer
-    });
-    return res.ok;
-  } catch (err) {
-    console.error('Supabase JSON yedekleme hatası:', err.message);
-    return false;
-  }
-}
-
-// Sync in-memory DB to Supabase Storage, Local Backups, and GitHub
+// Sync in-memory DB to Supabase Postgres (primary, never expires), Local Backups, and GitHub (secondary)
 let isSyncing = false;
 async function syncToCloud(createDailyBackup = true) {
   if (isSyncing || !inMemoryDb) return;
   isSyncing = true;
+  let anyOk = false;
+  let lastErr = null;
   try {
     const todayStr = new Date().toISOString().slice(0, 10);
     inMemoryDb.last_backup_at = new Date().toISOString();
@@ -489,44 +567,68 @@ async function syncToCloud(createDailyBackup = true) {
       } catch (e) {}
     }
 
-    // 2. GitHub data-storage branch sync (if GITHUB_TOKEN configured)
-    if (GITHUB_TOKEN) {
-      const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`;
-      let sha = null;
-      const getRes = await fetch(`${url}?ref=${GITHUB_BRANCH}`, {
-        headers: {
-          Authorization: `Bearer ${GITHUB_TOKEN}`,
-          'User-Agent': 'Marina-App'
-        }
-      });
-      if (getRes.ok) {
-        const d = await getRes.json();
-        sha = d.sha;
-      }
-
-      const payload = {
-        message: `Otomatik Veritabanı Yedeği (${todayStr})`,
-        branch: GITHUB_BRANCH,
-        content: Buffer.from(JSON.stringify(inMemoryDb, null, 2)).toString('base64'),
-        sha: sha || undefined
-      };
-
-      await fetch(url, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${GITHUB_TOKEN}`,
-          'User-Agent': 'Marina-App',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload)
-      });
-      // Also sync Cekek Sahasi to GitHub data-storage
-      await syncCekekToCloud();
+    // 2. Primary: Supabase Postgres JSONB (never expires)
+    const sbRes = await saveSnapshotToSupabaseDb(SUPABASE_REHBER_ROW_ID, inMemoryDb);
+    if (sbRes.ok) {
+      anyOk = true;
+      console.log(`✓ Kalıcı veritabanı (Supabase Postgres) kaydedildi (${inMemoryDb.boats.length} tekne).`);
+    } else {
+      lastErr = sbRes.error;
+      console.error('Supabase Postgres yedekleme hatası:', sbRes.error);
     }
-    console.log(`✓ Kalıcı veritabanı ve günlük yedek (${todayStr}) buluta kaydedildi.`);
+
+    // 3. Secondary: GitHub data-storage branch sync (if GITHUB_TOKEN is valid)
+    if (GITHUB_TOKEN) {
+      try {
+        const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`;
+        let sha = null;
+        const getRes = await fetch(`${url}?ref=${GITHUB_BRANCH}`, {
+          headers: {
+            Authorization: `Bearer ${GITHUB_TOKEN}`,
+            'User-Agent': 'Marina-App'
+          }
+        });
+        if (getRes.ok) {
+          const d = await getRes.json();
+          sha = d.sha;
+        }
+
+        const payload = {
+          message: `Otomatik Veritabanı Yedeği (${todayStr})`,
+          branch: GITHUB_BRANCH,
+          content: Buffer.from(JSON.stringify(inMemoryDb, null, 2)).toString('base64'),
+          sha: sha || undefined
+        };
+
+        const putRes = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${GITHUB_TOKEN}`,
+            'User-Agent': 'Marina-App',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        if (putRes.ok) {
+          anyOk = true;
+          console.log(`✓ GitHub data-storage yedeği (${todayStr}) kaydedildi.`);
+        }
+      } catch (ghErr) {
+        if (!lastErr) lastErr = ghErr.message;
+        console.warn('GitHub yedekleme uyarısı:', ghErr.message);
+      }
+    }
   } catch (err) {
+    lastErr = err.message;
     console.error('Bulut senkronizasyon hatası:', err.message);
   } finally {
+    cloudBackupStatus.rehberOk = anyOk;
+    if (anyOk) {
+      cloudBackupStatus.lastSuccessAt = new Date().toISOString();
+      if (cloudBackupStatus.cekekOk) cloudBackupStatus.lastError = null;
+    } else {
+      cloudBackupStatus.lastError = lastErr || 'Rehber bulut yedeklemesi başarısız';
+    }
     isSyncing = false;
   }
 }
@@ -554,12 +656,12 @@ setInterval(() => {
   }
 }, 6 * 60 * 60 * 1000).unref();
 
-// Initialize database, merge cloud + local, normalize & deduplicate
+// Initialize database: compare cloud vs local timestamps, pick newest authoritative snapshot
 (async () => {
   inMemoryDb = readLocalDb();
   inMemoryCekekDb = readLocalCekekDb();
 
-  // Check GitHub data-storage for a newer Cekek Sahasi snapshot (never union-merge deleted boats)
+  // 1. Cekek Sahasi: use cloud snapshot if newer than bundled local file
   const cloudCekek = await fetchCloudCekekDb();
   if (cloudCekek && Array.isArray(cloudCekek.boats)) {
     const localTime = new Date(inMemoryCekekDb.updated_at || 0).getTime();
@@ -569,28 +671,34 @@ setInterval(() => {
       console.log(`☁️ Daha güncel Çekek Sahası verisi buluttan yüklendi (${cloudCekek.boats.length} tekne).`);
       inMemoryCekekDb = cloudCekek;
       saveCekekDb(false);
+    } else {
+      syncCekekToCloud();
     }
+  } else {
+    syncCekekToCloud();
   }
 
+  // 2. Rehber & Reminders: use cloud snapshot if newer than bundled local file
   const cloudData = await fetchCloudDb();
-  if (cloudData) {
-    if (Array.isArray(cloudData.boats)) {
-      inMemoryDb.boats = deduplicateAndNormalizeBoats([
-        ...cloudData.boats,
-        ...(inMemoryDb.boats || [])
-      ]);
-    }
-    if (Array.isArray(cloudData.reminders)) {
-      const remMap = new Map();
-      cloudData.reminders.forEach(r => { if (r && r.id) remMap.set(r.id, r); });
-      (inMemoryDb.reminders || []).forEach(r => { if (r && r.id) remMap.set(r.id, r); });
-      inMemoryDb.reminders = Array.from(remMap.values());
+  if (cloudData && Array.isArray(cloudData.boats) && cloudData.boats.length > 0) {
+    const localTime = new Date(inMemoryDb.last_backup_at || 0).getTime();
+    const cloudTime = new Date(cloudData.last_backup_at || 0).getTime();
+    if (cloudTime > localTime) {
+      console.log(`☁️ Daha güncel Rehber verisi buluttan yüklendi (${cloudData.boats.length} tekne).`);
+      inMemoryDb.boats = deduplicateAndNormalizeBoats(cloudData.boats);
+      inMemoryDb.reminders = Array.isArray(cloudData.reminders) ? cloudData.reminders : [];
+      inMemoryDb.last_backup_at = cloudData.last_backup_at;
+      try {
+        fs.writeFileSync(DB_FILE, JSON.stringify(inMemoryDb, null, 2), 'utf-8');
+      } catch (e) {}
+    } else {
+      saveDb();
     }
   } else {
     inMemoryDb.boats = deduplicateAndNormalizeBoats(inMemoryDb.boats || []);
     inMemoryDb.reminders = Array.isArray(inMemoryDb.reminders) ? inMemoryDb.reminders : [];
+    saveDb();
   }
-  saveDb();
 })();
 
 // ==========================================
@@ -1157,6 +1265,22 @@ const server = http.createServer(async (req, res) => {
   try {
     if (!inMemoryDb) inMemoryDb = readLocalDb();
     if (!inMemoryCekekDb) inMemoryCekekDb = readLocalCekekDb();
+
+    // API: GET /api/health (Sistem & kalıcı bulut yedekleme sağlık kontrolü)
+    if (req.method === 'GET' && pathname === '/api/health') {
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-cache, no-store, must-revalidate'
+      });
+      res.end(JSON.stringify({
+        ok: cloudBackupStatus.rehberOk && cloudBackupStatus.cekekOk,
+        rehberCount: (inMemoryDb.boats || []).length,
+        cekekCount: (inMemoryCekekDb.boats || []).length,
+        remindersCount: (inMemoryDb.reminders || []).length,
+        cloudBackupStatus
+      }));
+      return;
+    }
 
     // API: GET /api/cekek (Çekek Sahası kroki ve tekne koordinatları)
     if (req.method === 'GET' && pathname === '/api/cekek') {

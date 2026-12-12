@@ -275,11 +275,11 @@
     },
     {
       "id": "boat_33c7682f-c5aa-437b-8728-fe70f3650182",
-      "top": 102.095,
-      "left": 490.616,
+      "top": 475.036,
+      "left": 236.499,
       "name": "HEY TEACHER (Y)",
       "scale": 0.7000000000000001,
-      "rotation": 89
+      "rotation": 116
     },
     {
       "id": "boat_446058b1-bb0f-4326-ad5c-0aaadcd10950",
@@ -383,14 +383,6 @@
       "left": 1904.741281,
       "name": "DREAM (MY)",
       "scale": 0.8,
-      "rotation": 89
-    },
-    {
-      "id": "boat_9c932622-6698-4b7e-b931-0055e0530073",
-      "top": 62.302,
-      "left": 551.921,
-      "name": "North & South (Y)",
-      "scale": 0.7000000000000001,
       "rotation": 89
     },
     {
@@ -750,7 +742,42 @@
       "scale": 0.7,
       "rotation": 0,
       "linkedBoatId": "4e9d29e2-d849-4730-a1d7-6d31e49f1ae7"
+    },
+    {
+      "id": "boat_faf38f49-1889-4f75-b618-0ba7c9787a16",
+      "name": "ASİYE(CAT)",
+      "left": 615.353,
+      "top": 65.6469,
+      "scale": 0.7,
+      "rotation": 89,
+      "linkedBoatId": "f81801fa-f74a-48f5-9e09-30885a7b9fe7"
+    },
+    {
+      "id": "boat_da7db58c-2e3e-4065-80d1-df0ef736bd51",
+      "name": "ZULAL(MY)",
+      "left": 1694.76,
+      "top": 797.118,
+      "scale": 0.8,
+      "rotation": 75,
+      "linkedBoatId": "494047cf-71f2-495c-802a-0504c6bc8cf2"
+    },
+    {
+      "id": "boat_9c932622-6698-4b7e-b931-0055e0530073",
+      "top": 62.302,
+      "left": 551.921,
+      "name": "North & South (Y)",
+      "scale": 0.7000000000000001,
+      "rotation": 89
+    },
+    {
+      "id": "boat_8e5651c9-3331-4780-9ec4-8beacbafbdc6",
+      "name": "BARAKA(MY)",
+      "left": 1157.84,
+      "top": 128.07,
+      "scale": 0.7,
+      "rotation": 0,
+      "linkedBoatId": "615ff92e-52ee-4408-aa3e-5dce90c214cc"
     }
   ],
-  "updated_at": "2026-12-02T08:00:52.348Z"
+  "updated_at": "2026-12-12T06:56:02.162Z"
 }
