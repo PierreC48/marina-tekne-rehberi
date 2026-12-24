@@ -370,14 +370,6 @@
       "rotation": 75
     },
     {
-      "id": "boat_4ef222ff-007e-484b-8dd5-62b6e31d564a",
-      "top": 69.4868,
-      "left": 859.487,
-      "name": "LİTTLE SECRET (Y)",
-      "scale": 0.5000000000000001,
-      "rotation": 92
-    },
-    {
       "id": "boat_26b08252-e92b-4af8-bd1e-473f60a38744",
       "top": 363.499214,
       "left": 1904.741281,
@@ -430,8 +422,8 @@
       "top": 91.3657,
       "left": 1016.41,
       "name": "Karma(Y)",
-      "scale": 0.7000000000000001,
-      "rotation": 95
+      "scale": 0.5,
+      "rotation": 89
     },
     {
       "id": "boat_4f2dce5d-80b8-42f8-aae3-45043374899c",
@@ -479,7 +471,7 @@
       "left": 515.451,
       "name": "Aquila 1(MY)",
       "scale": 0.6000000000000001,
-      "rotation": 112
+      "rotation": 309
     },
     {
       "id": "boat_7f8bd99b-c51f-4735-a221-be41f93f8b81",
@@ -511,7 +503,7 @@
       "left": 1242.564103,
       "name": "MANTA(GULET)",
       "scale": 0.8,
-      "rotation": 110
+      "rotation": 126
     },
     {
       "id": "boat_e8bb696e-9bd4-4403-8d5e-82b092f85d33",
@@ -571,11 +563,11 @@
     },
     {
       "id": "boat_ebb40f4d-0d15-4cfc-b15a-de10488c98dd",
-      "top": 591.407,
-      "left": 992.248,
+      "top": 950.746,
+      "left": 1811,
       "name": "XO CAPE ARNNA(MB)",
-      "scale": 0.8,
-      "rotation": 23
+      "scale": 0.5,
+      "rotation": 260
     },
     {
       "id": "boat_31edb640-2e4a-42fc-bf20-f8ae428dee54",
@@ -599,7 +591,7 @@
       "left": 419.679,
       "name": "LAURA BLU",
       "scale": 0.7,
-      "rotation": 112
+      "rotation": 231
     },
     {
       "id": "boat_354dfd12-5649-4cb2-911c-274844bc182f",
@@ -653,8 +645,8 @@
     {
       "id": "boat_26992803-6239-4c19-89ea-804cf2ccd4dc",
       "name": "LEVANTE (MY)",
-      "left": 717.586,
-      "top": 56.8242,
+      "left": 739.861,
+      "top": 63.6781,
       "scale": 0.7,
       "rotation": 89
     },
@@ -688,7 +680,7 @@
       "left": 2319.75,
       "top": 505.821,
       "scale": 0.7,
-      "rotation": 155
+      "rotation": 159
     },
     {
       "id": "boat_5495141c-35a9-4a5a-b4af-669c47ae3b69",
@@ -697,15 +689,6 @@
       "top": 467.916,
       "scale": 0.7,
       "rotation": 351
-    },
-    {
-      "id": "boat_8ed7e50c-955a-481f-8f3f-6276b509aaa2",
-      "name": "NONE(MY",
-      "left": 760,
-      "top": 55.1765,
-      "scale": 0.6,
-      "rotation": 86,
-      "linkedBoatId": "eef84229-c974-40c2-b8f0-5cd96ed7a580"
     },
     {
       "id": "boat_7c4047ae-6ca8-4376-8512-d58b80821e02",
@@ -728,8 +711,8 @@
     {
       "id": "boat_c0c3e437-261e-43e5-930d-4fc7c47b5e46",
       "name": "Semu 1",
-      "left": 808.237,
-      "top": 51.9042,
+      "left": 852.798,
+      "top": 68.9584,
       "scale": 0.7,
       "rotation": 90,
       "linkedBoatId": "c8b5dd67-e008-4054-8029-bd615d559b65"
@@ -755,10 +738,10 @@
     {
       "id": "boat_da7db58c-2e3e-4065-80d1-df0ef736bd51",
       "name": "ZULAL(MY)",
-      "left": 1694.76,
-      "top": 797.118,
+      "left": 1586.14,
+      "top": 777.993,
       "scale": 0.8,
-      "rotation": 75,
+      "rotation": 106,
       "linkedBoatId": "494047cf-71f2-495c-802a-0504c6bc8cf2"
     },
     {
@@ -777,7 +760,142 @@
       "scale": 0.7,
       "rotation": 0,
       "linkedBoatId": "615ff92e-52ee-4408-aa3e-5dce90c214cc"
+    },
+    {
+      "id": "boat_7078bd24-5e59-42b0-a341-e839a810bb3f",
+      "name": "MA(GULET)",
+      "left": 1632.3,
+      "top": 790.001,
+      "scale": 0.7,
+      "rotation": 106,
+      "linkedBoatId": "26e33d7c-007f-415b-aad9-9c269e61651b"
+    },
+    {
+      "id": "boat_9fad89cc-b2ab-458b-8119-32088ea8b3de",
+      "name": "LİBERATA (SB)",
+      "left": 1507.79,
+      "top": 736.391,
+      "scale": 0.7,
+      "rotation": 113,
+      "linkedBoatId": "b60de040-df6e-4d62-a08b-d71c2e5724d6"
+    },
+    {
+      "id": "boat_dac3f3a2-5446-43b2-83a1-2acc9ee8cfe9",
+      "name": "LİBERATA (MY)",
+      "left": 1543.84,
+      "top": 755.128,
+      "scale": 0.7,
+      "rotation": 113,
+      "linkedBoatId": "b60de040-df6e-4d62-a08b-d71c2e5724d6"
+    },
+    {
+      "id": "boat_25166e17-58fc-4d62-af04-17acd6736cb8",
+      "name": "CEYLAN 2(MB)",
+      "left": 2186.14,
+      "top": 501.087,
+      "scale": 0.7,
+      "rotation": 168,
+      "linkedBoatId": "7b16c378-a62a-439d-8124-2df7e6a35e8f"
+    },
+    {
+      "id": "boat_bef90cdf-e034-4de0-8a87-383f1e62a65c",
+      "name": "ADEN BLUE(MY)",
+      "left": 2232.05,
+      "top": 586.282,
+      "scale": 0.7,
+      "rotation": 162,
+      "linkedBoatId": "7e535c7a-ecb8-4a6c-9514-51f06cb7a5ba"
+    },
+    {
+      "id": "boat_9d3a45c5-d96b-436f-bf68-b71fb8a4bb6d",
+      "name": "LİBERTAS(MY)",
+      "left": 897.29,
+      "top": 56.9906,
+      "scale": 0.7,
+      "rotation": 92,
+      "linkedBoatId": "73047b1c-7b2f-4f7e-ab9e-b9842fbce254"
+    },
+    {
+      "id": "boat_bc97b2d3-1107-4ef5-a871-053c0679417e",
+      "name": "NONE(MY)",
+      "left": 804.489,
+      "top": 65.4157,
+      "scale": 0.6,
+      "rotation": 90,
+      "linkedBoatId": "eef84229-c974-40c2-b8f0-5cd96ed7a580"
+    },
+    {
+      "id": "boat_40d06ff7-5252-4b09-a632-c156a0ea4ac7",
+      "name": "RİNATA(MY)",
+      "left": 985.544,
+      "top": 586.492,
+      "scale": 0.7,
+      "rotation": 25,
+      "linkedBoatId": "2faa4a60-f750-41ca-beb3-a506081d6a2e"
+    },
+    {
+      "id": "boat_a6a2fa5a-b7fb-41c0-8174-f177f04d3f8d",
+      "name": "PERSONA (MY)",
+      "left": 942.513,
+      "top": 58.3157,
+      "scale": 0.7,
+      "rotation": 92,
+      "linkedBoatId": "43068c81-c77c-4dcf-a093-d68749fd2331"
+    },
+    {
+      "id": "boat_1f404814-a3a3-46c9-94c4-7134ae182554",
+      "name": "MANTA 33(MY)",
+      "left": 711.176,
+      "top": 193.53,
+      "scale": 0.7,
+      "rotation": 0,
+      "linkedBoatId": "0fe0c80e-b120-4725-bac2-c6ab64a7cfdc"
+    },
+    {
+      "id": "boat_1242b153-5410-4efe-92da-88415d434ac1",
+      "name": "MANTA (BOT)",
+      "left": 600.588,
+      "top": 193.53,
+      "scale": 0.7,
+      "rotation": 0,
+      "linkedBoatId": "0fe0c80e-b120-4725-bac2-c6ab64a7cfdc"
+    },
+    {
+      "id": "boat_97edfb60-effd-48e7-86e8-38858a9d6027",
+      "name": "BARACUDA(MY)",
+      "left": 814.706,
+      "top": 192.353,
+      "scale": 0.7,
+      "rotation": 0,
+      "linkedBoatId": "8f1bdc1e-2182-4f55-96ce-fc10d5059df3"
+    },
+    {
+      "id": "boat_88283817-4a69-4d55-be63-5353d51b7189",
+      "name": "WİLD LİFE (MY)",
+      "left": 1680.53,
+      "top": 346.706,
+      "scale": 0.9,
+      "rotation": 92,
+      "linkedBoatId": "e4be4c04-611e-48e6-a899-33ac2006b594"
+    },
+    {
+      "id": "boat_471ce313-1592-4e1b-b2d5-cae752eafed3",
+      "name": "ARZU İREM(Y)",
+      "left": 1755.55,
+      "top": 767.781,
+      "scale": 0.7,
+      "rotation": 259,
+      "linkedBoatId": "f23aaef7-66d8-4fe0-9ba3-b984806415e3"
+    },
+    {
+      "id": "boat_e7d376ab-0dcb-4951-af9f-d52e7dd5af43",
+      "name": "BELLAZURE(MY)",
+      "left": 1325.29,
+      "top": 848.824,
+      "scale": 0.7,
+      "rotation": 113,
+      "linkedBoatId": "21408bbb-c2a5-409c-b039-c0dc7fec1779"
     }
   ],
-  "updated_at": "2026-12-12T06:56:02.162Z"
+  "updated_at": "2026-12-21T11:43:35.106Z"
 }

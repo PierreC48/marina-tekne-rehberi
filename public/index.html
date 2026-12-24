@@ -1017,11 +1017,30 @@
           </button>
         </div>
 
-        <!-- BOAT NAME, CAPTAIN & FORM DATE FIELDS -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <!-- BOAT NAME, FLAG, CAPTAIN & FORM DATE FIELDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Tekne Adı *</label>
             <input type="text" id="verify-boat-name" oninput="checkSimilarBoatWarning()" class="w-full text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none" placeholder="Örn: Ya 79">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Bayrak / Ülke</label>
+            <input type="text" id="verify-boat-flag" list="boat-flag-options" class="w-full text-xs sm:text-sm rounded-xl border border-slate-300 p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none" placeholder="Örn: Türkiye, İngiltere (UK)">
+            <datalist id="boat-flag-options">
+              <option value="Türkiye"></option>
+              <option value="İngiltere (UK)"></option>
+              <option value="ABD (USA)"></option>
+              <option value="Marshall Adaları"></option>
+              <option value="Malta"></option>
+              <option value="Cayman Adaları"></option>
+              <option value="Almanya"></option>
+              <option value="San Marino"></option>
+              <option value="Palau"></option>
+              <option value="Panama"></option>
+              <option value="Saint Kitts ve Nevis"></option>
+              <option value="United"></option>
+              <option value="Yabancı"></option>
+            </datalist>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Sorumlu Kaptan</label>
@@ -1503,7 +1522,7 @@
     // Register Service Worker for Offline PWA support
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=25').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=26').then(reg => {
           reg.update().catch(() => {});
         }).catch(err => {
           console.warn('SW kaydı başarısız:', err);
@@ -1806,13 +1825,14 @@
       
       const filteredBoats = allBoats.filter(b => {
         const boatNameMatch = (b.name || '').toLowerCase().includes(q);
+        const flagMatch = (b.flag || '').toLocaleLowerCase('tr-TR').includes(q);
         const captainMatch = `${b.captain_name || ''} ${b.captain_surname || ''}`.toLowerCase().includes(q);
         const crewMatch = (b.crew || []).some(c => 
           `${c.name} ${c.surname}`.toLowerCase().includes(q) ||
           (c.role || '').toLowerCase().includes(q) ||
           (c.phone || '').includes(q)
         );
-        return boatNameMatch || captainMatch || crewMatch;
+        return boatNameMatch || flagMatch || captainMatch || crewMatch;
       });
       renderBoats(filteredBoats);
 
@@ -1827,6 +1847,24 @@
     }
 
     // Render Boats View (with Form Date, Last Updated, Stale Badge & 1-Tap vCard)
+    function getFlagEmoji(flag) {
+      const f = String(flag || '').toLocaleLowerCase('tr-TR').trim();
+      if (!f) return '🏳️';
+      if (f.includes('türk') || f === 'tr') return '🇹🇷';
+      if (f.includes('ingilt') || f.includes('uk') || f.includes('british') || f.includes('guernsey')) return '🇬🇧';
+      if (f.includes('abd') || f.includes('usa') || f.includes('amerika')) return '🇺🇸';
+      if (f.includes('alman') || f.includes('germany')) return '🇩🇪';
+      if (f.includes('malta')) return '🇲🇹';
+      if (f.includes('marshall')) return '🇲🇭';
+      if (f.includes('cayman')) return '🇰🇾';
+      if (f.includes('san marino')) return '🇸🇲';
+      if (f.includes('palau')) return '🇵🇼';
+      if (f.includes('panama')) return '🇵🇦';
+      if (f.includes('kitts') || f.includes('nevis')) return '🇰🇳';
+      if (f.includes('yabancı') || f.includes('yabanci')) return '🌍';
+      return '🚩';
+    }
+
     function renderBoats(boats) {
       const container = document.getElementById('boats-list');
       const emptyEl = document.getElementById('boats-empty');
@@ -1913,6 +1951,11 @@
                   <span>Sahada Gör</span>
                 </button>
                 ` : ''}
+
+                <button onclick="openEditBoatModal('${b.id}')" class="inline-flex items-center gap-1 ${b.flag ? 'bg-slate-800/90 hover:bg-slate-700 text-sky-100 border border-sky-400/35' : 'bg-slate-800/50 hover:bg-slate-700/70 text-slate-300 border border-dashed border-slate-500/60'} px-2.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm" title="${b.flag ? 'Tekne Bayrağı: ' + escapeHtml(b.flag) + ' (Değiştirmek için tıklayın)' : 'Bayrak belirtilmedi (Eklemek için tıklayın)'}">
+                  <span>${getFlagEmoji(b.flag)}</span>
+                  <span>${b.flag ? escapeHtml(b.flag) : 'Bayrak Belirtilmedi'}</span>
+                </button>
 
                 <button onclick="deleteBoat('${b.id}', '${escapeJsStr(b.name)}')" class="p-1.5 text-rose-400 hover:bg-rose-950/40 rounded-xl transition" title="Tekneyi Sil">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -2208,6 +2251,8 @@
 
       const todayIso = new Date().toISOString().slice(0, 10);
       document.getElementById('verify-boat-name').value = boat.name || '';
+      const flagInput = document.getElementById('verify-boat-flag');
+      if (flagInput) flagInput.value = boat.flag || '';
       document.getElementById('verify-captain-name').value = `${boat.captain_name || ''} ${boat.captain_surname || ''}`.trim();
       document.getElementById('verify-form-date').value = boat.form_date || (boat.created_at || '').slice(0, 10) || todayIso;
 
@@ -2258,6 +2303,8 @@
       document.getElementById('upload-step-crop').classList.add('hidden');
       document.getElementById('upload-step-loading').classList.add('hidden');
       document.getElementById('upload-step-verify').classList.add('hidden');
+      const flagEl = document.getElementById('verify-boat-flag');
+      if (flagEl) flagEl.value = '';
       document.getElementById('ai-success-banner').classList.add('hidden');
       document.getElementById('ai-error-banner')?.classList.add('hidden');
       document.getElementById('similar-boat-warning').classList.add('hidden');
@@ -2872,6 +2919,7 @@
       });
 
       const captainRaw = document.getElementById('verify-captain-name').value.trim();
+      const boatFlag = (document.getElementById('verify-boat-flag')?.value || '').trim();
       const parts = captainRaw.split(' ');
       const captainSurname = parts.length > 1 ? parts.pop() : '';
       const captainName = parts.join(' ') || captainRaw;
@@ -2881,6 +2929,7 @@
       if (editingBoatId) {
         const editPayload = {
           name: boatName,
+          flag: boatFlag,
           captain_name: captainName,
           captain_surname: captainSurname,
           captain_title: 'KAPTAN',
@@ -2929,6 +2978,7 @@
 
       const payload = {
         name: boatName,
+        flag: boatFlag,
         captain_name: captainName,
         captain_surname: captainSurname,
         captain_title: 'KAPTAN',
