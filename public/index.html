@@ -239,7 +239,7 @@
 
   <!-- TOP HEADER -->
   <header class="bg-marine-950 text-white shadow-lg sticky top-0 z-30 border-b border-marine-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2">
       
       <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
@@ -289,7 +289,7 @@
     </div>
 
     <!-- TABS & LIVE SEARCH -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-3 space-y-2.5">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-2 sm:pb-2.5 space-y-1.5 sm:space-y-2">
       
       <!-- Live Search Bar -->
       <div class="relative w-full">
@@ -349,13 +349,13 @@
   </div>
 
   <!-- MAIN CONTENT CONTAINER -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full overflow-x-hidden">
+  <main class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-2 pb-5 sm:py-4 flex-1 w-full overflow-x-hidden">
 
     <!-- VIEW 1: BOATS & CREW -->
     <div id="view-boats" class="space-y-3">
       <!-- Sticky Filter, Sort & A-Z Quick Access Toolbar -->
-      <div class="sticky top-[132px] sm:top-[140px] z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-sm p-2.5 sm:p-3 space-y-2">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 flex-wrap">
             <button type="button" id="btn-filter-contractors" onclick="toggleContractorsOnlyFilter()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-300">
               <span>🔧</span>
@@ -373,9 +373,12 @@
             </button>
           </div>
         </div>
-        <!-- A-Z Quick Letter Bar -->
-        <div id="boats-alpha-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
-          <!-- Rendered dynamically via JS -->
+        <!-- A-Z Quick Letter Bar (Integrated bottom strip, zero overlap on mobile & web) -->
+        <div class="bg-slate-50/90 border-t border-slate-100 px-2.5 py-1.5 sm:px-3.5 flex items-center gap-1.5">
+          <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Harf:</span>
+          <div id="boats-alpha-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar sm:flex-wrap flex-1">
+            <!-- Rendered dynamically via JS -->
+          </div>
         </div>
       </div>
 
@@ -1625,7 +1628,7 @@
     // Register Service Worker for Offline PWA support
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=27').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=28').then(reg => {
           reg.update().catch(() => {});
         }).catch(err => {
           console.warn('SW kaydı başarısız:', err);
