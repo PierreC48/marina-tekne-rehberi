@@ -651,14 +651,6 @@
       "rotation": 89
     },
     {
-      "id": "boat_052665aa-4260-4fb3-8ad7-a6db406d3df3",
-      "name": "KORALLE (MY)",
-      "left": 802.269,
-      "top": 467.594,
-      "scale": 0.7,
-      "rotation": 20
-    },
-    {
       "id": "boat_943c270a-bdd4-4e91-905c-418e75303c0e",
       "name": "ALMINA(Y)",
       "left": 2279.54,
@@ -895,7 +887,16 @@
       "scale": 0.7,
       "rotation": 113,
       "linkedBoatId": "21408bbb-c2a5-409c-b039-c0dc7fec1779"
+    },
+    {
+      "id": "boat_b031f849-7183-4903-8a3c-6cc28c015341",
+      "name": "BİG BASS",
+      "left": 796.753,
+      "top": 463.357,
+      "scale": 0.7,
+      "rotation": 25,
+      "linkedBoatId": "673313df-c7a0-4dfc-9a29-aad429fa48d4"
     }
   ],
-  "updated_at": "2026-12-21T11:43:35.106Z"
+  "updated_at": "2026-12-25T09:38:48.403Z"
 }

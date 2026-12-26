@@ -173,6 +173,64 @@ function deduplicateCrewList(crewArray) {
   return list.map((c, idx) => ({ ...c, sort_order: idx + 1 }));
 }
 
+// Compute next 20:00:00 Turkey time (UTC+3) after a given timestamp
+function computeNext20TrIso(fromDate = new Date()) {
+  const TR_OFFSET_MS = 3 * 60 * 60 * 1000;
+  const trMs = fromDate.getTime() + TR_OFFSET_MS;
+  const trDate = new Date(trMs);
+  const y = trDate.getUTCFullYear();
+  const m = trDate.getUTCMonth();
+  const d = trDate.getUTCDate();
+  const hour = trDate.getUTCHours();
+
+  // Today 20:00 TR in UTC is today 17:00 UTC; if already >= 20:00 TR, expire tomorrow 20:00 TR
+  const targetDay = hour >= 20 ? d + 1 : d;
+  return new Date(Date.UTC(y, m, targetDay, 17, 0, 0, 0)).toISOString();
+}
+
+function normalizeContractor(raw) {
+  if (!raw || typeof raw !== 'object' || !raw.active) return null;
+  const enteredAt = raw.entered_at || new Date().toISOString();
+  const expiresAt = raw.expires_at || computeNext20TrIso(new Date(enteredAt));
+  if (Date.now() >= new Date(expiresAt).getTime()) {
+    return null; // Expired past 20:00 TR!
+  }
+  const parsedCount = Number(raw.count);
+  return {
+    active: true,
+    firm: String(raw.firm || '').trim().slice(0, 100),
+    count: (Number.isFinite(parsedCount) && parsedCount > 0) ? Math.min(99, Math.round(parsedCount)) : null,
+    notes: String(raw.notes || '').trim().slice(0, 200),
+    entered_at: enteredAt,
+    expires_at: expiresAt
+  };
+}
+
+function purgeExpiredContractors(persistIfChanged = false) {
+  if (!inMemoryDb || !Array.isArray(inMemoryDb.boats)) return false;
+  let changed = false;
+  const nowMs = Date.now();
+  for (const b of inMemoryDb.boats) {
+    if (b && b.contractor && b.contractor.active) {
+      const expMs = new Date(b.contractor.expires_at || 0).getTime();
+      if (!expMs || nowMs >= expMs) {
+        b.contractor = null;
+        changed = true;
+      }
+    }
+  }
+  if (changed) {
+    console.log('🕗 Saat 20:00 (TR) sonrası süresi dolan taşeron/usta giriş işaretleri otomatik sıfırlandı.');
+    if (persistIfChanged) saveDb();
+  }
+  return changed;
+}
+
+// Check every 60 seconds for 20:00 TR automatic contractor reset
+setInterval(() => {
+  purgeExpiredContractors(true);
+}, 60 * 1000).unref();
+
 function normalizeSingleBoat(b) {
   const nowIso = new Date().toISOString();
   const createdAt = b.created_at || nowIso;
@@ -199,6 +257,7 @@ function normalizeSingleBoat(b) {
     captain_name: captainName,
     captain_surname: captainSurname,
     flag: String(b.flag || '').trim().slice(0, 60),
+    contractor: normalizeContractor(b.contractor),
     notes: String(b.notes || '').trim(),
     image_url: '',
     form_date: formDate,
@@ -236,6 +295,7 @@ function deduplicateAndNormalizeBoats(boatsArray) {
         captain_name: newer.captain_name || older.captain_name,
         captain_surname: newer.captain_surname || older.captain_surname,
         flag: newer.flag || older.flag || '',
+        contractor: normalizeContractor(newer.contractor || older.contractor),
         image_url: newer.image_url || older.image_url,
         notes: newer.notes || older.notes,
         form_date: newer.form_date >= older.form_date ? newer.form_date : older.form_date,
@@ -1357,8 +1417,44 @@ const server = http.createServer(async (req, res) => {
 
     // API: GET /api/boats
     if (req.method === 'GET' && pathname === '/api/boats') {
+      purgeExpiredContractors(true);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(inMemoryDb.boats || []));
+      return;
+    }
+
+    // API: POST /api/boats/:id/contractor (Günlük Taşeron / Usta Girişi - Akşam 20:00 TR otomatik sıfırlanır)
+    if (req.method === 'POST' && /^\/api\/boats\/[^/]+\/contractor$/.test(pathname)) {
+      if (!checkRateLimit(req, res, 'write-boats', 200, 5 * 60 * 1000)) return;
+      const boatId = pathname.split('/')[3];
+      const targetIdx = (inMemoryDb.boats || []).findIndex(b => b.id === boatId);
+      if (targetIdx === -1) {
+        res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'Tekne bulunamadı.' }));
+        return;
+      }
+
+      const body = await parseJsonBody(req, 64 * 1024);
+      const boat = inMemoryDb.boats[targetIdx];
+      const now = new Date();
+
+      if (body.active) {
+        const parsedCount = Number(body.count);
+        boat.contractor = {
+          active: true,
+          firm: String(body.firm || '').trim().slice(0, 100),
+          count: (Number.isFinite(parsedCount) && parsedCount > 0) ? Math.min(99, Math.round(parsedCount)) : null,
+          notes: String(body.notes || '').trim().slice(0, 200),
+          entered_at: now.toISOString(),
+          expires_at: computeNext20TrIso(now)
+        };
+      } else {
+        boat.contractor = null;
+      }
+
+      saveDb();
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: true, boat }));
       return;
     }
 

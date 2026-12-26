@@ -1,6 +1,76 @@
 {
   "boats": [
     {
+      "id": "cb7e6dee-4ac3-4ae9-a34d-6262c990ccc4",
+      "name": "Dreammach",
+      "captain_title": "KAPTAN",
+      "captain_name": "Gokhan",
+      "captain_surname": "Cengiz",
+      "flag": "Türkiye",
+      "notes": "",
+      "image_url": "",
+      "form_date": "2026-12-22",
+      "created_at": "2026-12-25T07:32:35.953Z",
+      "updated_at": "2026-12-25T07:32:35.953Z",
+      "crew": [
+        {
+          "id": "93a0377a-c55b-4dae-a115-e1defcf53b62",
+          "name": "Gokhan",
+          "surname": "Cengiz",
+          "role": "Kaptan",
+          "phone": "0536 033 65 64",
+          "sort_order": 1
+        },
+        {
+          "id": "51293dd3-d43a-4aeb-a4ef-b496bc275483",
+          "name": "Cagri Can",
+          "surname": "Burhan",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "id": "673313df-c7a0-4dfc-9a29-aad429fa48d4",
+      "name": "Bıg Bass",
+      "captain_title": "KAPTAN",
+      "captain_name": "Hürkan",
+      "captain_surname": "Karakuş",
+      "flag": "İngiltere",
+      "notes": "",
+      "image_url": "",
+      "form_date": "2026-12-24",
+      "created_at": "2026-12-24T10:23:12.493Z",
+      "updated_at": "2026-12-24T10:23:12.493Z",
+      "crew": [
+        {
+          "id": "e1619905-8e99-4f16-b1cb-15d5bb768053",
+          "name": "Hürkan",
+          "surname": "Karakuş",
+          "role": "Kaptan",
+          "phone": "0507 841 12 32",
+          "sort_order": 1
+        },
+        {
+          "id": "d7dfe13b-2768-4f5f-ad23-38bc9cd60081",
+          "name": "Ali Kemal",
+          "surname": "Yavuz",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 2
+        },
+        {
+          "id": "b1a08fb3-b656-4378-8864-ae1ac9bef2db",
+          "name": "Mehmet Can",
+          "surname": "Bolat",
+          "role": "Gemici",
+          "phone": "",
+          "sort_order": 3
+        }
+      ]
+    },
+    {
       "id": "21408bbb-c2a5-409c-b039-c0dc7fec1779",
       "name": "Bellazure",
       "captain_title": "KAPTAN",
@@ -963,53 +1033,6 @@
           "role": "Sorumlu",
           "phone": "0536 782 99 99",
           "sort_order": 1
-        }
-      ]
-    },
-    {
-      "id": "dc4d94ca-327a-47a8-8c18-bc3936e81d28",
-      "name": "Koralle",
-      "captain_title": "KAPTAN",
-      "captain_name": "Kemal",
-      "captain_surname": "Bicak",
-      "flag": "Türkiye",
-      "notes": "",
-      "image_url": "",
-      "form_date": "2026-11-19",
-      "created_at": "2026-11-24T07:10:38.167Z",
-      "updated_at": "2026-11-24T08:32:04.845Z",
-      "crew": [
-        {
-          "id": "bb81a4c8-7be4-446a-b383-679d81aa7d59",
-          "name": "Kemal",
-          "surname": "Bicak",
-          "role": "Kaptan",
-          "phone": "0533 164 27 88",
-          "sort_order": 1
-        },
-        {
-          "id": "549615ba-4d6d-41fd-9a1b-add0f9effb36",
-          "name": "Mustafa",
-          "surname": "Balikci",
-          "role": "Gemici",
-          "phone": "",
-          "sort_order": 2
-        },
-        {
-          "id": "db62e1ed-9c45-4aa1-a510-a4f34ae98a03",
-          "name": "Okan",
-          "surname": "Sarıaydın",
-          "role": "Gemici",
-          "phone": "",
-          "sort_order": 3
-        },
-        {
-          "id": "aa9feec8-ec4b-4c98-b406-094be35001a2",
-          "name": "Hatice",
-          "surname": "Tosun",
-          "role": "Gemici",
-          "phone": "",
-          "sort_order": 4
         }
       ]
     },
@@ -3531,5 +3554,5 @@
       "notified_due_at": null
     }
   ],
-  "last_backup_at": "2026-12-24T09:49:12.561Z"
+  "last_backup_at": "2026-12-26T06:20:48.450Z"
 }

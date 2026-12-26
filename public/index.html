@@ -136,6 +136,30 @@
       animation: pulseHighlight 0.8s ease-in-out 4;
       z-index: 100 !important;
     }
+    .boat-item.boat-has-contractor {
+      border: 2.5px solid #f97316 !important;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.45), 0 4px 12px rgba(234, 88, 12, 0.4) !important;
+      background-color: #fff7ed !important;
+    }
+    .boat-item .contractor-map-badge {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #ea580c;
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      font-size: 10px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      z-index: 5;
+    }
 
     /* Çekek Sahası Saydamlık, Mobil ve Panel Stilleri */
     #cekek-map-wrapper {
@@ -328,14 +352,40 @@
   <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full overflow-x-hidden">
 
     <!-- VIEW 1: BOATS & CREW -->
-    <div id="view-boats" class="space-y-4 sm:space-y-6">
-      <div id="boats-list" class="grid grid-cols-1 gap-4 sm:gap-6">
+    <div id="view-boats" class="space-y-3">
+      <!-- Sticky Filter, Sort & A-Z Quick Access Toolbar -->
+      <div class="sticky top-[132px] sm:top-[140px] z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-sm p-2.5 sm:p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" id="btn-filter-contractors" onclick="toggleContractorsOnlyFilter()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-300">
+              <span>🔧</span>
+              <span>Çalışma Olanlar</span>
+              <span id="contractor-active-count" class="bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+            </button>
+            <button type="button" id="btn-sort-boats" onclick="toggleBoatsSortMode()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95">
+              <span id="boats-sort-label">🔤 A–Z Sıralı</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="boats-visible-summary" class="text-[11px] font-semibold text-slate-500 hidden sm:inline">0 tekne</span>
+            <button type="button" id="btn-toggle-expand-all" onclick="toggleExpandAllBoats()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition active:scale-95">
+              <span id="expand-all-label">📂 Tümünü Aç</span>
+            </button>
+          </div>
+        </div>
+        <!-- A-Z Quick Letter Bar -->
+        <div id="boats-alpha-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </div>
+
+      <div id="boats-list" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3 items-start">
         <!-- Rendered dynamically via JS -->
       </div>
       <div id="boats-empty" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
         <div class="text-4xl mb-2">⛵</div>
         <h3 class="text-base font-bold text-slate-800">Aramanıza uygun tekne bulunamadı</h3>
-        <p class="text-xs text-slate-500 mt-1">Arama terimini değiştirin veya yeni bir mürettebat formu yükleyin.</p>
+        <p class="text-xs text-slate-500 mt-1">Arama terimini veya harf/çalışma filtresini temizleyin.</p>
       </div>
     </div>
 
@@ -1344,6 +1394,59 @@
     </div>
   </div>
 
+  <!-- MODAL: TAŞERON / USTA GİRİŞİ (GÜNLÜK 20:00 SIFIRLANIR) -->
+  <div id="contractor-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl p-4 sm:p-5 max-w-md w-full border border-orange-200 space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span>🔧</span>
+            <span>Taşeron / Usta Girişi</span>
+          </h3>
+          <p id="contractor-modal-boat-name" class="text-xs font-bold text-orange-700 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeContractorModal()" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
+      </div>
+
+      <form onsubmit="saveContractorModal(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Firma / Usta Adı <span class="font-normal text-slate-400">(isteğe bağlı)</span></label>
+          <input type="text" id="contractor-firm-input" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="Örn: JM Marin, Elektrikçi, Boya Ekibi...">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kişi Sayısı <span class="font-normal text-slate-400">(opsiyonel)</span></label>
+            <input type="number" id="contractor-count-input" min="1" max="99" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="Örn: 2">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kısa Not <span class="font-normal text-slate-400">(opsiyonel)</span></label>
+            <input type="text" id="contractor-notes-input" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="Örn: Motor bakımı">
+          </div>
+        </div>
+
+        <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5 text-[11px] text-orange-900 font-medium flex items-start gap-2">
+          <span>🕗</span>
+          <span>Boş bırakıp direkt kaydedebilirsiniz. Tüm personele anlık bildirim gider ve işaret <strong>akşam 20:00'de (TR saati)</strong> otomatik sıfırlanır.</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+          <button type="button" id="contractor-remove-btn" onclick="clearContractorFromModal()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition">
+            ✅ Usta Çıktı (Kaldır)
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeContractorModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">İptal</button>
+            <button type="submit" id="contractor-save-btn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-orange-600 hover:bg-orange-500 text-white shadow-sm active:scale-95 transition">🔧 Usta Girişini İşaretle</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FLOATING SCROLL TO TOP BUTTON -->
+  <button type="button" id="scroll-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="hidden fixed bottom-5 right-4 z-40 w-11 h-11 rounded-full bg-marine-900/95 hover:bg-marine-800 text-white shadow-xl border border-sky-400/40 flex items-center justify-center text-lg font-extrabold active:scale-95 transition" title="Yukarı Çık">
+    ↑
+  </button>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:w-auto z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl flex items-center gap-2">
     <span id="toast-icon">✓</span>
@@ -1522,7 +1625,7 @@
     // Register Service Worker for Offline PWA support
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=26').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=27').then(reg => {
           reg.update().catch(() => {});
         }).catch(err => {
           console.warn('SW kaydı başarısız:', err);
@@ -1731,7 +1834,7 @@
           allReminders = await remindersRes.json();
         }
 
-        // Multi-device sync: Check if boats were added or deleted remotely by another user
+        // Multi-device sync: Check if boats were added, deleted, or marked with contractor remotely
         if (lastKnownRehberBoatIds !== null) {
           const currentIds = new Set(allBoats.map(b => b.id));
 
@@ -1752,9 +1855,25 @@
               }
             }
           }
+
+          // Remotely marked contractor / usta entry
+          if (window.__lastKnownContractorIds) {
+            for (const b of allBoats) {
+              if (isBoatContractorActive(b) && !window.__lastKnownContractorIds.has(b.id) && !recentLocalBoatActions.has('contractor_' + b.id)) {
+                const detailParts = [];
+                if (b.contractor.firm) detailParts.push(b.contractor.firm);
+                if (b.contractor.count) detailParts.push(`${b.contractor.count} kişi`);
+                const detail = detailParts.length ? ` (${detailParts.join(' • ')})` : '';
+                if (typeof sendMarinaNotification === 'function') {
+                  sendMarinaNotification('🔧 Tekneye Usta Girişi Yapıldı', `"${b.name}" teknesinde çalışma başladı${detail}.`, 'contractor-in', 'boats');
+                }
+              }
+            }
+          }
         }
         lastKnownRehberBoatIds = new Set(allBoats.map(b => b.id));
         lastKnownRehberBoatMap = new Map(allBoats.map(b => [b.id, b.name]));
+        window.__lastKnownContractorIds = new Set(allBoats.filter(isBoatContractorActive).map(b => b.id));
 
         // Save to localStorage for offline marina usage
         try {
@@ -1790,11 +1909,12 @@
       document.getElementById('stat-boat-count').innerText = allBoats.length;
       document.getElementById('stat-contact-count').innerText = allContacts.length;
 
-      renderBoats(allBoats);
+      applyBoatsViewFilters();
       renderContacts(allContacts);
       renderGallery(allBoats);
       renderReminders();
       checkDueRemindersNow();
+      if (typeof refreshCekekContractorBadges === 'function') refreshCekekContractorBadges();
     }
 
     function switchTab(tab) {
@@ -1820,21 +1940,235 @@
       }
     }
 
-    function handleSearch(query) {
-      const q = query.trim().toLowerCase();
-      
-      const filteredBoats = allBoats.filter(b => {
-        const boatNameMatch = (b.name || '').toLowerCase().includes(q);
+    let boatsFilterOnlyContractors = false;
+    let boatsSelectedAlpha = '';
+    let boatsSortMode = 'az'; // 'az' | 'recent'
+    let boatsExpandAll = false;
+    const expandedBoatIds = new Set();
+    let contractorModalBoatId = null;
+
+    function isBoatContractorActive(b) {
+      if (!b || !b.contractor || !b.contractor.active) return false;
+      if (b.contractor.expires_at && Date.now() >= new Date(b.contractor.expires_at).getTime()) return false;
+      return true;
+    }
+
+    function formatContractorTimeTr(isoStr) {
+      if (!isoStr) return '';
+      try {
+        return new Date(isoStr).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function getContractorBadgeText(c) {
+      if (!c || !c.active) return '';
+      const parts = [];
+      if (c.firm) parts.push(c.firm);
+      if (c.count) parts.push(`${c.count} kişi`);
+      const t = formatContractorTimeTr(c.entered_at);
+      if (!parts.length) return t ? `Usta Var • ${t}` : 'Usta Var';
+      return t ? `${parts.join(' • ')} (${t})` : parts.join(' • ');
+    }
+
+    function getBoatInitialLetter(name) {
+      const cleaned = String(name || '').trim().replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü0-9]+/, '');
+      if (!cleaned) return '#';
+      const ch = cleaned.charAt(0).toLocaleUpperCase('tr-TR');
+      if (/[0-9]/.test(ch)) return '#';
+      return ch;
+    }
+
+    function renderAlphaBar() {
+      const bar = document.getElementById('boats-alpha-bar');
+      if (!bar) return;
+      const presentLetters = new Set(allBoats.map(b => getBoatInitialLetter(b.name)));
+      const letters = Array.from(presentLetters).sort((a, b) => a.localeCompare(b, 'tr'));
+
+      const btnHtml = (val, label) => {
+        const active = boatsSelectedAlpha === val;
+        return `<button type="button" onclick="selectBoatsAlpha('${val}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 transition ${active ? 'bg-marine-800 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">${label}</button>`;
+      };
+
+      bar.innerHTML = btnHtml('', 'Tümü') + letters.map(l => btnHtml(l, l)).join('');
+    }
+
+    function selectBoatsAlpha(letter) {
+      boatsSelectedAlpha = (boatsSelectedAlpha === letter) ? '' : letter;
+      applyBoatsViewFilters();
+    }
+
+    function toggleContractorsOnlyFilter() {
+      boatsFilterOnlyContractors = !boatsFilterOnlyContractors;
+      applyBoatsViewFilters();
+    }
+
+    function toggleBoatsSortMode() {
+      boatsSortMode = (boatsSortMode === 'az') ? 'recent' : 'az';
+      const lbl = document.getElementById('boats-sort-label');
+      if (lbl) lbl.innerText = boatsSortMode === 'az' ? '🔤 A–Z Sıralı' : '🕒 Son Güncel';
+      applyBoatsViewFilters();
+    }
+
+    function toggleExpandAllBoats() {
+      boatsExpandAll = !boatsExpandAll;
+      if (!boatsExpandAll) expandedBoatIds.clear();
+      const lbl = document.getElementById('expand-all-label');
+      if (lbl) lbl.innerText = boatsExpandAll ? '📁 Tümünü Kapat' : '📂 Tümünü Aç';
+      applyBoatsViewFilters();
+    }
+
+    function toggleBoatCardExpand(boatId) {
+      if (boatsExpandAll) {
+        // Switch from expand-all into individual mode keeping others open except this one
+        boatsExpandAll = false;
+        allBoats.forEach(b => { if (b.id !== boatId) expandedBoatIds.add(b.id); });
+        const lbl = document.getElementById('expand-all-label');
+        if (lbl) lbl.innerText = '📂 Tümünü Aç';
+      } else if (expandedBoatIds.has(boatId)) {
+        expandedBoatIds.delete(boatId);
+      } else {
+        expandedBoatIds.add(boatId);
+      }
+      applyBoatsViewFilters();
+    }
+
+    function applyBoatsViewFilters() {
+      const q = (document.getElementById('search-input')?.value || '').trim().toLocaleLowerCase('tr-TR');
+
+      // Update active contractors count badge
+      const activeContractorCount = allBoats.filter(isBoatContractorActive).length;
+      const countEl = document.getElementById('contractor-active-count');
+      if (countEl) countEl.innerText = activeContractorCount;
+      const filterBtn = document.getElementById('btn-filter-contractors');
+      if (filterBtn) {
+        filterBtn.className = boatsFilterOnlyContractors
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-600 text-white border-orange-700 shadow-sm'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-300';
+      }
+      renderAlphaBar();
+
+      let list = allBoats.filter(b => {
+        if (boatsFilterOnlyContractors && !isBoatContractorActive(b)) return false;
+        if (boatsSelectedAlpha && getBoatInitialLetter(b.name) !== boatsSelectedAlpha) return false;
+        if (!q) return true;
+        const boatNameMatch = (b.name || '').toLocaleLowerCase('tr-TR').includes(q);
         const flagMatch = (b.flag || '').toLocaleLowerCase('tr-TR').includes(q);
-        const captainMatch = `${b.captain_name || ''} ${b.captain_surname || ''}`.toLowerCase().includes(q);
-        const crewMatch = (b.crew || []).some(c => 
-          `${c.name} ${c.surname}`.toLowerCase().includes(q) ||
-          (c.role || '').toLowerCase().includes(q) ||
+        const contractorMatch = isBoatContractorActive(b) && (
+          (b.contractor.firm || '').toLocaleLowerCase('tr-TR').includes(q) ||
+          (b.contractor.notes || '').toLocaleLowerCase('tr-TR').includes(q) ||
+          'usta'.includes(q) || 'taşeron'.includes(q) || 'taseron'.includes(q)
+        );
+        const captainMatch = `${b.captain_name || ''} ${b.captain_surname || ''}`.toLocaleLowerCase('tr-TR').includes(q);
+        const crewMatch = (b.crew || []).some(c =>
+          `${c.name} ${c.surname}`.toLocaleLowerCase('tr-TR').includes(q) ||
+          (c.role || '').toLocaleLowerCase('tr-TR').includes(q) ||
           (c.phone || '').includes(q)
         );
-        return boatNameMatch || flagMatch || captainMatch || crewMatch;
+        return boatNameMatch || flagMatch || contractorMatch || captainMatch || crewMatch;
       });
-      renderBoats(filteredBoats);
+
+      // Always pin active contractor boats to the top!
+      list.sort((a, b) => {
+        const aWork = isBoatContractorActive(a) ? 1 : 0;
+        const bWork = isBoatContractorActive(b) ? 1 : 0;
+        if (aWork !== bWork) return bWork - aWork;
+        if (boatsSortMode === 'az') {
+          return (a.name || '').localeCompare(b.name || '', 'tr');
+        }
+        return new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0);
+      });
+
+      const summaryEl = document.getElementById('boats-visible-summary');
+      if (summaryEl) summaryEl.innerText = `${list.length} / ${allBoats.length} tekne`;
+
+      renderBoats(list, Boolean(q && list.length <= 3));
+    }
+
+    function openContractorModal(boatId, event) {
+      if (event) event.stopPropagation();
+      const boat = allBoats.find(b => b.id === boatId);
+      if (!boat) return;
+      contractorModalBoatId = boat.id;
+
+      const active = isBoatContractorActive(boat);
+      document.getElementById('contractor-modal-boat-name').innerText = `⛵ ${boat.name}`;
+      document.getElementById('contractor-firm-input').value = active ? (boat.contractor.firm || '') : '';
+      document.getElementById('contractor-count-input').value = (active && boat.contractor.count) ? boat.contractor.count : '';
+      document.getElementById('contractor-notes-input').value = active ? (boat.contractor.notes || '') : '';
+
+      const removeBtn = document.getElementById('contractor-remove-btn');
+      const saveBtn = document.getElementById('contractor-save-btn');
+      if (removeBtn) removeBtn.classList.toggle('hidden', !active);
+      if (saveBtn) saveBtn.innerText = active ? '🔧 Bilgileri Güncelle' : '🔧 Usta Girişini İşaretle';
+
+      document.getElementById('contractor-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('contractor-firm-input')?.focus(), 80);
+    }
+
+    function closeContractorModal() {
+      contractorModalBoatId = null;
+      document.getElementById('contractor-modal')?.classList.add('hidden');
+    }
+
+    async function saveContractorModal(event) {
+      if (event) event.preventDefault();
+      if (!contractorModalBoatId) return;
+      const boat = allBoats.find(b => b.id === contractorModalBoatId);
+      const firm = (document.getElementById('contractor-firm-input')?.value || '').trim();
+      const countRaw = (document.getElementById('contractor-count-input')?.value || '').trim();
+      const notes = (document.getElementById('contractor-notes-input')?.value || '').trim();
+      const count = countRaw ? parseInt(countRaw, 10) : null;
+
+      try {
+        const res = await fetch(`/api/boats/${contractorModalBoatId}/contractor`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ active: true, firm, count, notes })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'İşlem başarısız');
+
+        markLocalBoatAction('contractor', contractorModalBoatId);
+        closeContractorModal();
+        const detail = [firm, count ? `${count} kişi` : ''].filter(Boolean).join(' • ');
+        showToast(`🔧 "${boat?.name || 'Tekne'}" için usta girişi işaretlendi!`);
+        if (typeof sendMarinaNotification === 'function' && boat) {
+          sendMarinaNotification('🔧 Tekneye Usta Girişi Yapıldı', `"${boat.name}" teknesinde çalışma başladı${detail ? ' (' + detail + ')' : ''}.`, 'contractor-in', 'boats');
+        }
+        await loadData();
+      } catch (err) {
+        showToast(err.message || 'Sunucu hatası', true);
+      }
+    }
+
+    async function clearContractorFromModal() {
+      if (!contractorModalBoatId) return;
+      const boat = allBoats.find(b => b.id === contractorModalBoatId);
+      try {
+        const res = await fetch(`/api/boats/${contractorModalBoatId}/contractor`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ active: false })
+        });
+        if (!res.ok) throw new Error('İşlem başarısız');
+        closeContractorModal();
+        showToast(`✅ "${boat?.name || 'Tekne'}" usta çalışması sonlandırıldı.`);
+        await loadData();
+      } catch (err) {
+        showToast(err.message || 'Sunucu hatası', true);
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scroll-top-btn');
+      if (btn) btn.classList.toggle('hidden', window.scrollY < 280);
+    }, { passive: true });
+
+    function handleSearch(query) {
+      const q = query.trim().toLowerCase();
+      applyBoatsViewFilters();
 
       const filteredContacts = allContacts.filter(c => {
         return `${c.name} ${c.surname}`.toLowerCase().includes(q) ||
@@ -1865,10 +2199,10 @@
       return '🚩';
     }
 
-    function renderBoats(boats) {
+    function renderBoats(boats, autoExpandSmallSearch = false) {
       const container = document.getElementById('boats-list');
       const emptyEl = document.getElementById('boats-empty');
-      
+
       if (!boats || boats.length === 0) {
         container.innerHTML = '';
         emptyEl.classList.remove('hidden');
@@ -1884,159 +2218,139 @@
         const formDateFormatted = b.form_date ? formatDateTr(b.form_date) : null;
         const updatedFormatted = formatDateTr(b.updated_at || b.created_at);
         const activeBoatReminders = allReminders.filter(r => !r.completed && r.boat_id === b.id).length;
+        const hasContractor = isBoatContractorActive(b);
+        const contractorLabel = hasContractor ? getContractorBadgeText(b.contractor) : '';
+        const isExpanded = boatsExpandAll || autoExpandSmallSearch || expandedBoatIds.has(b.id);
 
         return `
-          <div class="bg-white rounded-2xl shadow-sm border ${stale ? 'border-amber-300' : 'border-slate-200'} overflow-hidden hover:shadow-md transition">
-            
-            <!-- Card Header -->
-            <div class="bg-gradient-to-r from-slate-900 to-marine-950 text-white p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-xl shrink-0">
+          <div class="bg-white rounded-2xl shadow-sm border ${hasContractor ? 'border-orange-400 ring-1 ring-orange-300/60' : (stale ? 'border-amber-300' : 'border-slate-200')} overflow-hidden hover:shadow-md transition">
+
+            <!-- Compact Clickable Card Header -->
+            <div onclick="toggleBoatCardExpand('${b.id}')" class="cursor-pointer select-none ${hasContractor ? 'bg-gradient-to-r from-orange-950 via-slate-900 to-marine-950' : 'bg-gradient-to-r from-slate-900 to-marine-950'} text-white px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div class="w-9 h-9 rounded-xl ${hasContractor ? 'bg-orange-500/30 border-orange-400/60' : 'bg-sky-500/20 border-sky-400/30'} border flex items-center justify-center text-lg shrink-0 relative">
                   ⛵
+                  ${hasContractor ? `<span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-orange-500 text-[9px] flex items-center justify-center border border-white shadow">🔧</span>` : ''}
                 </div>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">${b.name}</h3>
-                    <span class="text-[10px] bg-sky-500/30 text-sky-200 px-2 py-0.5 rounded-full border border-sky-400/20 font-semibold shrink-0">${crewCount} Kişi</span>
-                    ${REMINDERS_UI_ACTIVE && activeBoatReminders > 0 ? `
-                      <button onclick="switchTab('reminders')" class="text-[10px] bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full font-extrabold shrink-0 flex items-center gap-1">
-                        🔔 ${activeBoatReminders} Görev
-                      </button>
-                    ` : ''}
-                    ${stale ? `
-                      <span class="text-[10px] bg-amber-500/25 text-amber-200 px-2 py-0.5 rounded-full border border-amber-400/40 font-bold shrink-0" title="Son güncelleme veya form tarihi 6 aydan eski">
-                        ⚠️ Eski Veri (&gt;6 Ay)
+                    <h3 class="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">${escapeHtml(b.name)}</h3>
+                    ${hasContractor ? `
+                      <span class="text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-extrabold shrink-0 flex items-center gap-1 shadow-sm animate-pulse" title="${escapeHtml(b.contractor.notes || 'Bugün usta/taşeron çalışması var (20:00 sıfırlanır)')}">
+                        🔧 ${escapeHtml(contractorLabel)}
                       </span>
                     ` : ''}
+                    ${b.flag ? `
+                      <span class="text-[10px] bg-slate-800/90 text-sky-100 px-1.5 py-0.5 rounded-full border border-sky-400/30 font-semibold shrink-0">
+                        ${getFlagEmoji(b.flag)} ${escapeHtml(b.flag)}
+                      </span>
+                    ` : ''}
+                    <span class="text-[10px] bg-sky-500/25 text-sky-200 px-1.5 py-0.5 rounded-full border border-sky-400/20 font-semibold shrink-0">${crewCount} Kişi</span>
+                    ${REMINDERS_UI_ACTIVE && activeBoatReminders > 0 ? `
+                      <span class="text-[10px] bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded-full font-extrabold shrink-0">🔔 ${activeBoatReminders}</span>
+                    ` : ''}
                   </div>
-                  <div class="flex items-center gap-2 flex-wrap text-xs text-sky-200 mt-0.5">
-                    <span><strong>Kaptan:</strong> ${captainFull}</span>
-                    <span class="text-sky-400/60">•</span>
-                    <span class="text-[11px] text-slate-300">
-                      ${formDateFormatted ? `📋 Form: <strong>${formDateFormatted}</strong> &bull; ` : ''}🕒 Güncelleme: <strong>${updatedFormatted}</strong>
-                    </span>
+                  <div class="flex items-center gap-1.5 text-[11px] text-sky-200/90 mt-0.5 truncate">
+                    <span class="truncate"><strong>Kaptan:</strong> ${escapeHtml(captainFull)}</span>
+                    ${hasContractor && b.contractor.notes ? `<span class="text-orange-300 truncate">• ${escapeHtml(b.contractor.notes)}</span>` : ''}
                   </div>
                 </div>
               </div>
 
-              <!-- Action Buttons -->
-              <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center flex-wrap">
-                ${REMINDERS_UI_ACTIVE ? `
-                  <button onclick="openReminderModal(null, '${b.id}')" class="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm" title="Bu Tekne İçin Sesli Hatırlatma / Görev Kur">
-                    <span>⏰</span>
-                    <span>Hatırlat</span>
-                  </button>
-                ` : ''}
-
-                <button onclick="openEditBoatModal('${b.id}')" class="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm" title="Tekne ve Mürettebat Bilgilerini Düzenle">
-                  <span>✏️</span>
-                  <span>Düzenle</span>
+              <!-- Quick Contractor Toggle + Expand Chevron -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openContractorModal('${b.id}', event)" class="px-2 py-1.5 rounded-xl text-[11px] font-extrabold transition active:scale-95 ${hasContractor ? 'bg-orange-500 hover:bg-orange-400 text-white shadow-sm' : 'bg-white/10 hover:bg-orange-500/80 text-orange-200 hover:text-white border border-orange-400/30'}" title="${hasContractor ? 'Usta çalışmasını düzenle veya sonlandır' : 'Bu tekneye taşeron / usta girişi işaretle'}">
+                  🔧<span class="hidden sm:inline ml-1">${hasContractor ? 'Usta Var' : 'Usta'}</span>
                 </button>
-
-                ${hasImage ? `
-                  <button onclick="openPhotoModal('${b.id}')" class="inline-flex items-center gap-1 bg-sky-600/90 hover:bg-sky-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-semibold backdrop-blur transition shadow-sm">
-                    <span>🖼️</span>
-                    <span>Formu Gör</span>
-                  </button>
-                ` : ''}
-
-                <button onclick="downloadBoatVCard('${b.id}')" class="px-2.5 py-1.5 bg-emerald-700/80 hover:bg-emerald-600 text-white rounded-xl transition text-xs font-semibold flex items-center gap-1 shadow-sm" title="Tüm Tekneyi Telefon Rehberine Ekle (.vcf)">
-                  <span>📇</span>
-                  <span>Rehbere Aktar</span>
-                </button>
-
-                ${(CEKEK_UI_ACTIVE || isCekekPreviewActive) ? `
-                <button onclick="showBoatOnCekekMap('${escapeJsStr(b.name)}')" class="px-2.5 py-1.5 bg-teal-700 hover:bg-teal-600 text-white rounded-xl transition text-xs font-semibold flex items-center gap-1 shadow-sm" title="Bu Teknenin Çekek Sahasındaki Konumunu Gör">
-                  <span>📍</span>
-                  <span>Sahada Gör</span>
-                </button>
-                ` : ''}
-
-                <button onclick="openEditBoatModal('${b.id}')" class="inline-flex items-center gap-1 ${b.flag ? 'bg-slate-800/90 hover:bg-slate-700 text-sky-100 border border-sky-400/35' : 'bg-slate-800/50 hover:bg-slate-700/70 text-slate-300 border border-dashed border-slate-500/60'} px-2.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm" title="${b.flag ? 'Tekne Bayrağı: ' + escapeHtml(b.flag) + ' (Değiştirmek için tıklayın)' : 'Bayrak belirtilmedi (Eklemek için tıklayın)'}">
-                  <span>${getFlagEmoji(b.flag)}</span>
-                  <span>${b.flag ? escapeHtml(b.flag) : 'Bayrak Belirtilmedi'}</span>
-                </button>
-
-                <button onclick="deleteBoat('${b.id}', '${escapeJsStr(b.name)}')" class="p-1.5 text-rose-400 hover:bg-rose-950/40 rounded-xl transition" title="Tekneyi Sil">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                </button>
+                <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-sky-200 text-xs font-bold transition-transform ${isExpanded ? 'rotate-180' : ''}">▾</span>
               </div>
             </div>
 
-            <!-- DESKTOP CREW TABLE (Hidden on Mobile) -->
-            <div class="hidden sm:block overflow-x-auto">
-              <table class="w-full text-left text-xs text-slate-700">
-                <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider border-b border-slate-100">
-                  <tr>
-                    <th class="px-4 py-2.5 w-10 text-center">#</th>
-                    <th class="px-4 py-2.5">İsim Soyisim</th>
-                    <th class="px-4 py-2.5">Görev</th>
-                    <th class="px-4 py-2.5">Telefon</th>
-                    <th class="px-4 py-2.5 text-right">İletişim & Rehber</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${(b.crew || []).map((m, idx) => {
-                    const dialTel = formatDialPhone(m.phone);
-                    const waTel = sanitizePhone(m.phone);
-                    return `
-                      <tr class="hover:bg-slate-50/80 transition">
-                        <td class="px-4 py-2.5 text-center text-slate-400 font-bold">${idx + 1}</td>
-                        <td class="px-4 py-2.5 font-bold text-slate-900">${m.name} ${m.surname}</td>
-                        <td class="px-4 py-2.5">
-                          <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${getRoleBadge(m.role)}">
-                            ${m.role || '-'}
-                          </span>
-                        </td>
-                        <td class="px-4 py-2.5 font-mono font-medium text-slate-800">
-                          ${dialTel ? `<a href="tel:${dialTel}" class="hover:text-emerald-700 hover:underline inline-flex items-center gap-1" title="Numarayı Ara">📞 ${m.phone}</a>` : `<span class="text-slate-400 italic text-[11px]">Telefon Yok</span>`}
-                        </td>
-                        <td class="px-4 py-2.5 text-right">
-                          <div class="inline-flex items-center gap-1.5">
-                            ${dialTel ? `
-                              <a href="tel:${dialTel}" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs transition">📞 Ara</a>
-                              <a href="https://wa.me/${waTel}" target="_blank" rel="noopener" class="px-2.5 py-1 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg text-xs transition">WhatsApp</a>
-                            ` : ''}
-                            <button type="button" onclick="downloadPersonVCard('${escapeJsStr(m.name)}', '${escapeJsStr(m.surname)}', '${escapeJsStr(m.role)}', '${escapeJsStr(m.phone)}', '${escapeJsStr(b.name)}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs transition border border-slate-200" title="Kişiyi Telefon Rehberine Ekle">
-                              📇 Rehbere Ekle
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
+            <!-- Collapsible Body (Actions + Crew) -->
+            <div class="${isExpanded ? '' : 'hidden'}">
+              <!-- Expanded Action Bar -->
+              <div class="bg-slate-900/95 border-t border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+                <div class="text-[11px] text-slate-300">
+                  ${formDateFormatted ? `📋 Form: <strong>${formDateFormatted}</strong> &bull; ` : ''}🕒 Güncelleme: <strong>${updatedFormatted}</strong>
+                  ${stale ? `<span class="ml-1.5 text-[10px] bg-amber-500/25 text-amber-200 px-1.5 py-0.5 rounded-full border border-amber-400/40 font-bold">⚠️ &gt;6 Ay</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button onclick="openContractorModal('${b.id}', event)" class="inline-flex items-center gap-1 ${hasContractor ? 'bg-orange-600 hover:bg-orange-500 text-white' : 'bg-orange-100 hover:bg-orange-200 text-orange-900'} px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm">
+                    <span>🔧</span>
+                    <span>${hasContractor ? 'Usta Düzenle' : 'Usta Girişi'}</span>
+                  </button>
 
-            <!-- MOBILE CREW CARDS (Visible on Mobile Only - Anti Overflow) -->
-            <div class="sm:hidden divide-y divide-slate-100">
-              ${(b.crew || []).map((m) => {
-                const dialTel = formatDialPhone(m.phone);
-                const waTel = sanitizePhone(m.phone);
-                return `
-                  <div class="p-3 flex items-center justify-between gap-2">
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="font-bold text-slate-900 text-xs truncate">${m.name} ${m.surname}</span>
-                        <span class="inline-block px-1.5 py-0.2 rounded text-[10px] font-semibold ${getRoleBadge(m.role)}">${m.role || '-'}</span>
+                  ${REMINDERS_UI_ACTIVE ? `
+                    <button onclick="openReminderModal(null, '${b.id}')" class="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm" title="Bu Tekne İçin Sesli Hatırlatma / Görev Kur">
+                      <span>⏰</span>
+                      <span>Hatırlat</span>
+                    </button>
+                  ` : ''}
+
+                  <button onclick="openEditBoatModal('${b.id}')" class="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm" title="Tekne ve Mürettebat Bilgilerini Düzenle">
+                    <span>✏️</span>
+                    <span>Düzenle</span>
+                  </button>
+
+                  ${hasImage ? `
+                    <button onclick="openPhotoModal('${b.id}')" class="inline-flex items-center gap-1 bg-sky-600/90 hover:bg-sky-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-semibold backdrop-blur transition shadow-sm">
+                      <span>🖼️</span>
+                      <span>Formu Gör</span>
+                    </button>
+                  ` : ''}
+
+                  <button onclick="downloadBoatVCard('${b.id}')" class="px-2.5 py-1.5 bg-emerald-700/80 hover:bg-emerald-600 text-white rounded-xl transition text-xs font-semibold flex items-center gap-1 shadow-sm" title="Tüm Tekneyi Telefon Rehberine Ekle (.vcf)">
+                    <span>📇</span>
+                    <span>Rehbere Aktar</span>
+                  </button>
+
+                  ${(CEKEK_UI_ACTIVE || isCekekPreviewActive) ? `
+                  <button onclick="showBoatOnCekekMap('${escapeJsStr(b.name)}')" class="px-2.5 py-1.5 bg-teal-700 hover:bg-teal-600 text-white rounded-xl transition text-xs font-semibold flex items-center gap-1 shadow-sm" title="Bu Teknenin Çekek Sahasındaki Konumunu Gör">
+                    <span>📍</span>
+                    <span>Sahada Gör</span>
+                  </button>
+                  ` : ''}
+
+                  <button onclick="openEditBoatModal('${b.id}')" class="inline-flex items-center gap-1 ${b.flag ? 'bg-slate-800/90 hover:bg-slate-700 text-sky-100 border border-sky-400/35' : 'bg-slate-800/50 hover:bg-slate-700/70 text-slate-300 border border-dashed border-slate-500/60'} px-2.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm" title="${b.flag ? 'Tekne Bayrağı: ' + escapeHtml(b.flag) + ' (Değiştirmek için tıklayın)' : 'Bayrak belirtilmedi (Eklemek için tıklayın)'}">
+                    <span>${getFlagEmoji(b.flag)}</span>
+                    <span>${b.flag ? escapeHtml(b.flag) : 'Bayrak Belirtilmedi'}</span>
+                  </button>
+
+                  <button onclick="deleteBoat('${b.id}', '${escapeJsStr(b.name)}')" class="p-1.5 text-rose-400 hover:bg-rose-950/40 rounded-xl transition" title="Tekneyi Sil">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- CREW LIST (Compact Unified Responsive Rows) -->
+              <div class="divide-y divide-slate-100">
+                ${crewCount === 0 ? `<div class="p-3.5 text-xs text-slate-400 italic text-center">Henüz mürettebat kaydı eklenmemiş.</div>` : (b.crew || []).map((m) => {
+                  const dialTel = formatDialPhone(m.phone);
+                  const waTel = sanitizePhone(m.phone);
+                  return `
+                    <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50/80 transition">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="font-bold text-slate-900 text-xs truncate">${escapeHtml(m.name)} ${escapeHtml(m.surname)}</span>
+                          <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${getRoleBadge(m.role)}">${escapeHtml(m.role || '-')}</span>
+                        </div>
+                        <div class="font-mono text-slate-600 text-xs mt-0.5">
+                          ${dialTel ? `<a href="tel:${dialTel}" class="text-emerald-700 font-bold hover:underline inline-flex items-center gap-1">📞 ${escapeHtml(m.phone)}</a>` : `<span class="text-slate-400 italic text-[11px]">Telefon Yok</span>`}
+                        </div>
                       </div>
-                      <div class="font-mono text-slate-600 text-xs mt-1">
-                        ${dialTel ? `<a href="tel:${dialTel}" class="text-emerald-700 font-bold hover:underline inline-flex items-center gap-1">📞 ${m.phone}</a>` : `<span class="text-slate-400 italic text-[11px]">Telefon Yok</span>`}
+                      <div class="flex items-center gap-1 shrink-0">
+                        ${dialTel ? `
+                          <a href="tel:${dialTel}" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow-sm active:scale-95 transition">📞 Ara</a>
+                          <a href="https://wa.me/${waTel}" target="_blank" rel="noopener" class="px-2.5 py-1.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg text-xs shadow-sm active:scale-95 transition">WA</a>
+                        ` : ''}
+                        <button type="button" onclick="downloadPersonVCard('${escapeJsStr(m.name)}', '${escapeJsStr(m.surname)}', '${escapeJsStr(m.role)}', '${escapeJsStr(m.phone)}', '${escapeJsStr(b.name)}')" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-bold rounded-lg text-xs active:scale-95 transition" title="Rehbere Ekle">
+                          📇
+                        </button>
                       </div>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                      ${dialTel ? `
-                        <a href="tel:${dialTel}" class="px-2.5 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-xs shadow-sm active:scale-95">📞 Ara</a>
-                        <a href="https://wa.me/${waTel}" target="_blank" rel="noopener" class="px-2 py-1.5 bg-green-500 text-white font-bold rounded-lg text-xs shadow-sm active:scale-95">WA</a>
-                      ` : ''}
-                      <button type="button" onclick="downloadPersonVCard('${escapeJsStr(m.name)}', '${escapeJsStr(m.surname)}', '${escapeJsStr(m.role)}', '${escapeJsStr(m.phone)}', '${escapeJsStr(b.name)}')" class="px-2 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 font-bold rounded-lg text-xs shadow-xs active:scale-95" title="Rehbere Ekle">
-                        📇
-                      </button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+                  `;
+                }).join('')}
+              </div>
             </div>
 
           </div>
@@ -4060,6 +4374,32 @@
       });
     }
 
+    function applyContractorBadgeToCekekEl(boatEl, boatData) {
+      if (!boatEl || !boatData) return;
+      const matched = (typeof findMatchingRehberBoat === 'function') ? findMatchingRehberBoat(boatData, allBoats) : null;
+      const hasWork = matched && isBoatContractorActive(matched);
+      boatEl.classList.toggle('boat-has-contractor', Boolean(hasWork));
+      let badge = boatEl.querySelector('.contractor-map-badge');
+      if (hasWork) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'contractor-map-badge';
+          badge.innerText = '🔧';
+          boatEl.appendChild(badge);
+        }
+        badge.title = 'Usta Çalışıyor: ' + getContractorBadgeText(matched.contractor);
+      } else if (badge) {
+        badge.remove();
+      }
+    }
+
+    function refreshCekekContractorBadges() {
+      document.querySelectorAll('#cekek-map-container .boat-item').forEach(el => {
+        const boatData = (cekekState.boats || []).find(b => b.id === el.id);
+        if (boatData) applyContractorBadgeToCekekEl(el, boatData);
+      });
+    }
+
     function renderCekekBoatElement(boatData) {
       const container = document.getElementById('cekek-map-container');
       if (!container) return;
@@ -4082,6 +4422,7 @@
 
       container.appendChild(boatEl);
       fitCekekBoatName(boatEl, boatData.name);
+      applyContractorBadgeToCekekEl(boatEl, boatData);
     }
 
     function redrawCekekState(state) {
