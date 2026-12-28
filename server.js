@@ -188,8 +188,9 @@ function computeNext20TrIso(fromDate = new Date()) {
   return new Date(Date.UTC(y, m, targetDay, 17, 0, 0, 0)).toISOString();
 }
 
-function normalizeContractor(raw) {
-  if (!raw || typeof raw !== 'object' || !raw.active) return null;
+function normalizeContractorEntry(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (raw.active === false) return null;
   const enteredAt = raw.entered_at || new Date().toISOString();
   const expiresAt = raw.expires_at || computeNext20TrIso(new Date(enteredAt));
   if (Date.now() >= new Date(expiresAt).getTime()) {
@@ -197,6 +198,7 @@ function normalizeContractor(raw) {
   }
   const parsedCount = Number(raw.count);
   return {
+    id: String(raw.id || crypto.randomUUID()),
     active: true,
     firm: String(raw.firm || '').trim().slice(0, 100),
     count: (Number.isFinite(parsedCount) && parsedCount > 0) ? Math.min(99, Math.round(parsedCount)) : null,
@@ -206,17 +208,47 @@ function normalizeContractor(raw) {
   };
 }
 
+function normalizeContractorsList(rawArray, legacySingle) {
+  const list = [];
+  const seen = new Set();
+  if (Array.isArray(rawArray)) {
+    for (const item of rawArray) {
+      const norm = normalizeContractorEntry(item);
+      if (norm && !seen.has(norm.id)) {
+        seen.add(norm.id);
+        list.push(norm);
+      }
+    }
+  }
+  // Backward compatibility: migrate legacy single contractor object if contractors array was empty
+  if (list.length === 0 && legacySingle && legacySingle.active) {
+    const norm = normalizeContractorEntry(legacySingle);
+    if (norm) list.push(norm);
+  }
+  return list;
+}
+
 function purgeExpiredContractors(persistIfChanged = false) {
   if (!inMemoryDb || !Array.isArray(inMemoryDb.boats)) return false;
   let changed = false;
   const nowMs = Date.now();
   for (const b of inMemoryDb.boats) {
-    if (b && b.contractor && b.contractor.active) {
-      const expMs = new Date(b.contractor.expires_at || 0).getTime();
-      if (!expMs || nowMs >= expMs) {
-        b.contractor = null;
+    if (!b) continue;
+    const prevList = Array.isArray(b.contractors) ? b.contractors : (b.contractor && b.contractor.active ? [b.contractor] : []);
+    if (prevList.length > 0) {
+      const filtered = prevList.filter(c => {
+        const expMs = new Date(c && c.expires_at || 0).getTime();
+        return expMs && nowMs < expMs;
+      });
+      if (filtered.length !== prevList.length) {
+        b.contractors = filtered;
+        b.contractor = filtered.length > 0 ? filtered[0] : null;
         changed = true;
       }
+    } else if (b.contractor && b.contractor.active) {
+      b.contractor = null;
+      b.contractors = [];
+      changed = true;
     }
   }
   if (changed) {
@@ -250,6 +282,8 @@ function normalizeSingleBoat(b) {
     }
   }
 
+  const contractors = normalizeContractorsList(b.contractors, b.contractor);
+
   return {
     id: b.id || crypto.randomUUID(),
     name: normalizeBoatName(b.name),
@@ -257,7 +291,8 @@ function normalizeSingleBoat(b) {
     captain_name: captainName,
     captain_surname: captainSurname,
     flag: String(b.flag || '').trim().slice(0, 60),
-    contractor: normalizeContractor(b.contractor),
+    contractors,
+    contractor: contractors.length > 0 ? contractors[0] : null,
     notes: String(b.notes || '').trim(),
     image_url: '',
     form_date: formDate,
@@ -295,7 +330,8 @@ function deduplicateAndNormalizeBoats(boatsArray) {
         captain_name: newer.captain_name || older.captain_name,
         captain_surname: newer.captain_surname || older.captain_surname,
         flag: newer.flag || older.flag || '',
-        contractor: normalizeContractor(newer.contractor || older.contractor),
+        contractors: normalizeContractorsList([...(newer.contractors || []), ...(older.contractors || [])], newer.contractor || older.contractor),
+        contractor: normalizeContractorsList([...(newer.contractors || []), ...(older.contractors || [])], newer.contractor || older.contractor)[0] || null,
         image_url: newer.image_url || older.image_url,
         notes: newer.notes || older.notes,
         form_date: newer.form_date >= older.form_date ? newer.form_date : older.form_date,
@@ -1423,7 +1459,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // API: POST /api/boats/:id/contractor (Günlük Taşeron / Usta Girişi - Akşam 20:00 TR otomatik sıfırlanır)
+    // API: POST /api/boats/:id/contractor (Çoklu Günlük Taşeron / Usta Girişi - Akşam 20:00 TR otomatik sıfırlanır)
     if (req.method === 'POST' && /^\/api\/boats\/[^/]+\/contractor$/.test(pathname)) {
       if (!checkRateLimit(req, res, 'write-boats', 200, 5 * 60 * 1000)) return;
       const boatId = pathname.split('/')[3];
@@ -1437,10 +1473,14 @@ const server = http.createServer(async (req, res) => {
       const body = await parseJsonBody(req, 64 * 1024);
       const boat = inMemoryDb.boats[targetIdx];
       const now = new Date();
+      let list = normalizeContractorsList(boat.contractors, boat.contractor);
+      const action = String(body.action || (body.active === false ? 'clear' : 'add')).toLowerCase();
 
-      if (body.active) {
+      let addedEntry = null;
+      if (action === 'add') {
         const parsedCount = Number(body.count);
-        boat.contractor = {
+        addedEntry = {
+          id: crypto.randomUUID(),
           active: true,
           firm: String(body.firm || '').trim().slice(0, 100),
           count: (Number.isFinite(parsedCount) && parsedCount > 0) ? Math.min(99, Math.round(parsedCount)) : null,
@@ -1448,13 +1488,19 @@ const server = http.createServer(async (req, res) => {
           entered_at: now.toISOString(),
           expires_at: computeNext20TrIso(now)
         };
-      } else {
-        boat.contractor = null;
+        list.push(addedEntry);
+      } else if (action === 'remove' && body.contractorId) {
+        list = list.filter(c => c.id !== String(body.contractorId));
+      } else if (action === 'clear') {
+        list = [];
       }
 
+      boat.contractors = list;
+      boat.contractor = list.length > 0 ? list[0] : null;
       saveDb();
+
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ success: true, boat }));
+      res.end(JSON.stringify({ success: true, boat, addedEntry }));
       return;
     }
 

@@ -143,22 +143,26 @@
     }
     .boat-item .contractor-map-badge {
       position: absolute;
-      top: -10px;
-      right: -10px;
-      width: 20px;
+      top: -11px;
+      right: -11px;
+      min-width: 20px;
       height: 20px;
+      padding: 0 4px;
       border-radius: 9999px;
       background: #ea580c;
       color: #ffffff;
       border: 1.5px solid #ffffff;
       font-size: 10px;
+      font-weight: 800;
       line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 1px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
       pointer-events: none;
       z-index: 5;
+      white-space: nowrap;
     }
 
     /* Çekek Sahası Saydamlık, Mobil ve Panel Stilleri */
@@ -1397,9 +1401,9 @@
     </div>
   </div>
 
-  <!-- MODAL: TAŞERON / USTA GİRİŞİ (GÜNLÜK 20:00 SIFIRLANIR) -->
+  <!-- MODAL: ÇOKLU TAŞERON / USTA GİRİŞİ (GÜNLÜK 20:00 SIFIRLANIR) -->
   <div id="contractor-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl shadow-2xl p-4 sm:p-5 max-w-md w-full border border-orange-200 space-y-3.5">
+    <div class="bg-white rounded-2xl shadow-2xl p-4 sm:p-5 max-w-md w-full max-h-[90vh] overflow-y-auto border border-orange-200 space-y-3.5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
         <div>
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5">
@@ -1411,10 +1415,29 @@
         <button type="button" onclick="closeContractorModal()" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
       </div>
 
-      <form onsubmit="saveContractorModal(event)" class="space-y-3">
+      <!-- Active Teams on this Boat -->
+      <div id="contractor-active-section" class="hidden space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-800">Şu An Teknede Çalışan Ekipler</span>
+          <button type="button" id="contractor-clear-all-btn" onclick="clearContractorFromModal()" class="hidden text-[11px] font-bold text-rose-600 hover:text-rose-800 hover:underline">
+            Tümünü Çıkar
+          </button>
+        </div>
+        <div id="contractor-active-list" class="space-y-1.5">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Add New Contractor / Team Form -->
+      <form onsubmit="saveContractorModal(event)" class="space-y-2.5 pt-1 border-t border-slate-100">
+        <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1">
+          <span>＋</span>
+          <span>Yeni Taşeron / Usta Ekibi Ekle</span>
+        </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Firma / Usta Adı <span class="font-normal text-slate-400">(isteğe bağlı)</span></label>
-          <input type="text" id="contractor-firm-input" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="Örn: JM Marin, Elektrikçi, Boya Ekibi...">
+          <input type="text" id="contractor-firm-input" list="contractor-firm-suggestions" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="Örn: JM Marin, Atlas Marin, Elektrikçi...">
+          <datalist id="contractor-firm-suggestions"></datalist>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1423,23 +1446,18 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Kısa Not <span class="font-normal text-slate-400">(opsiyonel)</span></label>
-            <input type="text" id="contractor-notes-input" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="Örn: Motor bakımı">
+            <input type="text" id="contractor-notes-input" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="Örn: Motor bakımı">
           </div>
         </div>
 
         <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5 text-[11px] text-orange-900 font-medium flex items-start gap-2">
           <span>🕗</span>
-          <span>Boş bırakıp direkt kaydedebilirsiniz. Tüm personele anlık bildirim gider ve işaret <strong>akşam 20:00'de (TR saati)</strong> otomatik sıfırlanır.</span>
+          <span>Aynı tekneye birden fazla firma ekleyebilirsiniz. Her girişte personele bildirim gider; tüm işaretler <strong>akşam 20:00'de (TR saati)</strong> otomatik sıfırlanır.</span>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
-          <button type="button" id="contractor-remove-btn" onclick="clearContractorFromModal()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition">
-            ✅ Usta Çıktı (Kaldır)
-          </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeContractorModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">İptal</button>
-            <button type="submit" id="contractor-save-btn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-orange-600 hover:bg-orange-500 text-white shadow-sm active:scale-95 transition">🔧 Usta Girişini İşaretle</button>
-          </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeContractorModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Kapat</button>
+          <button type="submit" id="contractor-save-btn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-orange-600 hover:bg-orange-500 text-white shadow-sm active:scale-95 transition">＋ Ekip Ekle</button>
         </div>
       </form>
     </div>
@@ -1628,7 +1646,7 @@
     // Register Service Worker for Offline PWA support
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=28').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=29').then(reg => {
           reg.update().catch(() => {});
         }).catch(err => {
           console.warn('SW kaydı başarısız:', err);
@@ -1859,16 +1877,20 @@
             }
           }
 
-          // Remotely marked contractor / usta entry
-          if (window.__lastKnownContractorIds) {
+          // Remotely added contractor / usta entry (supports multiple teams per boat!)
+          if (window.__lastKnownContractorEntryIds) {
             for (const b of allBoats) {
-              if (isBoatContractorActive(b) && !window.__lastKnownContractorIds.has(b.id) && !recentLocalBoatActions.has('contractor_' + b.id)) {
-                const detailParts = [];
-                if (b.contractor.firm) detailParts.push(b.contractor.firm);
-                if (b.contractor.count) detailParts.push(`${b.contractor.count} kişi`);
-                const detail = detailParts.length ? ` (${detailParts.join(' • ')})` : '';
-                if (typeof sendMarinaNotification === 'function') {
-                  sendMarinaNotification('🔧 Tekneye Usta Girişi Yapıldı', `"${b.name}" teknesinde çalışma başladı${detail}.`, 'contractor-in', 'boats');
+              const teams = getActiveContractors(b);
+              for (const c of teams) {
+                const entryKey = c.id || (b.id + '_' + (c.entered_at || ''));
+                if (!window.__lastKnownContractorEntryIds.has(entryKey) && !recentLocalBoatActions.has('contractor_' + b.id)) {
+                  const detailParts = [];
+                  if (c.firm) detailParts.push(c.firm);
+                  if (c.count) detailParts.push(c.count + ' kişi');
+                  const detail = detailParts.length ? ' (' + detailParts.join(' • ') + ')' : '';
+                  if (typeof sendMarinaNotification === 'function') {
+                    sendMarinaNotification('🔧 Yeni Taşeron / Usta Girişi', '"' + b.name + '" teknesinde çalışma başladı' + detail + '.', 'contractor-in', 'boats');
+                  }
                 }
               }
             }
@@ -1876,7 +1898,9 @@
         }
         lastKnownRehberBoatIds = new Set(allBoats.map(b => b.id));
         lastKnownRehberBoatMap = new Map(allBoats.map(b => [b.id, b.name]));
-        window.__lastKnownContractorIds = new Set(allBoats.filter(isBoatContractorActive).map(b => b.id));
+        const allEntryKeys = [];
+        allBoats.forEach(b => getActiveContractors(b).forEach(c => allEntryKeys.push(c.id || (b.id + '_' + (c.entered_at || '')))));
+        window.__lastKnownContractorEntryIds = new Set(allEntryKeys);
 
         // Save to localStorage for offline marina usage
         try {
@@ -1950,10 +1974,21 @@
     const expandedBoatIds = new Set();
     let contractorModalBoatId = null;
 
+    function getActiveContractors(b) {
+      if (!b) return [];
+      const nowMs = Date.now();
+      const rawList = Array.isArray(b.contractors) && b.contractors.length > 0
+        ? b.contractors
+        : (b.contractor && b.contractor.active ? [b.contractor] : []);
+      return rawList.filter(c => {
+        if (!c || c.active === false) return false;
+        if (c.expires_at && nowMs >= new Date(c.expires_at).getTime()) return false;
+        return true;
+      });
+    }
+
     function isBoatContractorActive(b) {
-      if (!b || !b.contractor || !b.contractor.active) return false;
-      if (b.contractor.expires_at && Date.now() >= new Date(b.contractor.expires_at).getTime()) return false;
-      return true;
+      return getActiveContractors(b).length > 0;
     }
 
     function formatContractorTimeTr(isoStr) {
@@ -1965,14 +2000,22 @@
       }
     }
 
-    function getContractorBadgeText(c) {
-      if (!c || !c.active) return '';
+    function getContractorEntryLabel(c) {
+      if (!c) return '';
       const parts = [];
       if (c.firm) parts.push(c.firm);
-      if (c.count) parts.push(`${c.count} kişi`);
+      if (c.count) parts.push(c.count + ' kişi');
       const t = formatContractorTimeTr(c.entered_at);
-      if (!parts.length) return t ? `Usta Var • ${t}` : 'Usta Var';
-      return t ? `${parts.join(' • ')} (${t})` : parts.join(' • ');
+      if (!parts.length) return t ? ('Usta Var • ' + t) : 'Usta Var';
+      return t ? (parts.join(' • ') + ' (' + t + ')') : parts.join(' • ');
+    }
+
+    function getBoatContractorSummary(b) {
+      const list = getActiveContractors(b);
+      if (list.length === 0) return '';
+      if (list.length === 1) return getContractorEntryLabel(list[0]);
+      const totalPeople = list.reduce((sum, c) => sum + (Number(c.count) || 0), 0);
+      return totalPeople > 0 ? (list.length + ' Ekip • ' + totalPeople + ' Kişi') : (list.length + ' Ekip Çalışıyor');
     }
 
     function getBoatInitialLetter(name) {
@@ -1991,7 +2034,7 @@
 
       const btnHtml = (val, label) => {
         const active = boatsSelectedAlpha === val;
-        return `<button type="button" onclick="selectBoatsAlpha('${val}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 transition ${active ? 'bg-marine-800 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">${label}</button>`;
+        return '<button type="button" onclick="selectBoatsAlpha(\'' + val + '\')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 transition ' + (active ? 'bg-marine-800 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700') + '">' + label + '</button>';
       };
 
       bar.innerHTML = btnHtml('', 'Tümü') + letters.map(l => btnHtml(l, l)).join('');
@@ -2024,7 +2067,6 @@
 
     function toggleBoatCardExpand(boatId) {
       if (boatsExpandAll) {
-        // Switch from expand-all into individual mode keeping others open except this one
         boatsExpandAll = false;
         allBoats.forEach(b => { if (b.id !== boatId) expandedBoatIds.add(b.id); });
         const lbl = document.getElementById('expand-all-label');
@@ -2040,15 +2082,14 @@
     function applyBoatsViewFilters() {
       const q = (document.getElementById('search-input')?.value || '').trim().toLocaleLowerCase('tr-TR');
 
-      // Update active contractors count badge
       const activeContractorCount = allBoats.filter(isBoatContractorActive).length;
       const countEl = document.getElementById('contractor-active-count');
       if (countEl) countEl.innerText = activeContractorCount;
       const filterBtn = document.getElementById('btn-filter-contractors');
       if (filterBtn) {
         filterBtn.className = boatsFilterOnlyContractors
-          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-600 text-white border-orange-700 shadow-sm'
-          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-300';
+          ? 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-600 text-white border-orange-700 shadow-sm'
+          : 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-300';
       }
       renderAlphaBar();
 
@@ -2058,14 +2099,16 @@
         if (!q) return true;
         const boatNameMatch = (b.name || '').toLocaleLowerCase('tr-TR').includes(q);
         const flagMatch = (b.flag || '').toLocaleLowerCase('tr-TR').includes(q);
-        const contractorMatch = isBoatContractorActive(b) && (
-          (b.contractor.firm || '').toLocaleLowerCase('tr-TR').includes(q) ||
-          (b.contractor.notes || '').toLocaleLowerCase('tr-TR').includes(q) ||
-          'usta'.includes(q) || 'taşeron'.includes(q) || 'taseron'.includes(q)
+        const activeTeams = getActiveContractors(b);
+        const contractorMatch = activeTeams.length > 0 && (
+          activeTeams.some(c =>
+            (c.firm || '').toLocaleLowerCase('tr-TR').includes(q) ||
+            (c.notes || '').toLocaleLowerCase('tr-TR').includes(q)
+          ) || 'usta'.includes(q) || 'taşeron'.includes(q) || 'taseron'.includes(q)
         );
-        const captainMatch = `${b.captain_name || ''} ${b.captain_surname || ''}`.toLocaleLowerCase('tr-TR').includes(q);
+        const captainMatch = ((b.captain_name || '') + ' ' + (b.captain_surname || '')).toLocaleLowerCase('tr-TR').includes(q);
         const crewMatch = (b.crew || []).some(c =>
-          `${c.name} ${c.surname}`.toLocaleLowerCase('tr-TR').includes(q) ||
+          (c.name + ' ' + c.surname).toLocaleLowerCase('tr-TR').includes(q) ||
           (c.role || '').toLocaleLowerCase('tr-TR').includes(q) ||
           (c.phone || '').includes(q)
         );
@@ -2084,9 +2127,47 @@
       });
 
       const summaryEl = document.getElementById('boats-visible-summary');
-      if (summaryEl) summaryEl.innerText = `${list.length} / ${allBoats.length} tekne`;
+      if (summaryEl) summaryEl.innerText = list.length + ' / ' + allBoats.length + ' tekne';
 
       renderBoats(list, Boolean(q && list.length <= 3));
+    }
+
+    function populateContractorFirmSuggestions() {
+      const dl = document.getElementById('contractor-firm-suggestions');
+      if (!dl) return;
+      const defaults = ['JM Marin', 'Atlas Marin', 'Mobil Marin', 'Şenyurt Marin', 'Ayça Marin', 'Doctor Marin', 'Neptun Marin', 'Koray Marin', 'Kantemir', 'Bolat Yacht', 'Say Marin', 'Elektrikçi', 'Boya Ekibi', 'Motor Servisi'];
+      const dynamicFirms = new Set(defaults);
+      allBoats.forEach(b => getActiveContractors(b).forEach(c => { if (c.firm) dynamicFirms.add(c.firm); }));
+      dl.innerHTML = Array.from(dynamicFirms).map(f => '<option value="' + escapeHtml(f) + '"></option>').join('');
+    }
+
+    function renderContractorModalList() {
+      const boat = allBoats.find(b => b.id === contractorModalBoatId);
+      const section = document.getElementById('contractor-active-section');
+      const listEl = document.getElementById('contractor-active-list');
+      const clearAllBtn = document.getElementById('contractor-clear-all-btn');
+      if (!boat || !section || !listEl) return;
+
+      const teams = getActiveContractors(boat);
+      if (teams.length === 0) {
+        section.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+      if (clearAllBtn) clearAllBtn.classList.toggle('hidden', teams.length < 2);
+
+      listEl.innerHTML = teams.map(c => {
+        const label = getContractorEntryLabel(c);
+        return '<div class="bg-orange-50 border border-orange-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="text-xs font-extrabold text-orange-950 truncate">🔧 ' + escapeHtml(label) + '</div>' +
+            (c.notes ? '<div class="text-[11px] text-orange-800/80 truncate mt-0.5">' + escapeHtml(c.notes) + '</div>' : '') +
+          '</div>' +
+          '<button type="button" onclick="removeSingleContractor(\'' + boat.id + '\', \'' + escapeJsStr(c.id || '') + '\', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 shrink-0 transition active:scale-95">✅ Çıktı</button>' +
+        '</div>';
+      }).join('');
     }
 
     function openContractorModal(boatId, event) {
@@ -2095,16 +2176,13 @@
       if (!boat) return;
       contractorModalBoatId = boat.id;
 
-      const active = isBoatContractorActive(boat);
-      document.getElementById('contractor-modal-boat-name').innerText = `⛵ ${boat.name}`;
-      document.getElementById('contractor-firm-input').value = active ? (boat.contractor.firm || '') : '';
-      document.getElementById('contractor-count-input').value = (active && boat.contractor.count) ? boat.contractor.count : '';
-      document.getElementById('contractor-notes-input').value = active ? (boat.contractor.notes || '') : '';
+      document.getElementById('contractor-modal-boat-name').innerText = '⛵ ' + boat.name;
+      document.getElementById('contractor-firm-input').value = '';
+      document.getElementById('contractor-count-input').value = '';
+      document.getElementById('contractor-notes-input').value = '';
 
-      const removeBtn = document.getElementById('contractor-remove-btn');
-      const saveBtn = document.getElementById('contractor-save-btn');
-      if (removeBtn) removeBtn.classList.toggle('hidden', !active);
-      if (saveBtn) saveBtn.innerText = active ? '🔧 Bilgileri Güncelle' : '🔧 Usta Girişini İşaretle';
+      populateContractorFirmSuggestions();
+      renderContractorModalList();
 
       document.getElementById('contractor-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('contractor-firm-input')?.focus(), 80);
@@ -2125,22 +2203,45 @@
       const count = countRaw ? parseInt(countRaw, 10) : null;
 
       try {
-        const res = await fetch(`/api/boats/${contractorModalBoatId}/contractor`, {
+        const res = await fetch('/api/boats/' + contractorModalBoatId + '/contractor', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ active: true, firm, count, notes })
+          body: JSON.stringify({ action: 'add', active: true, firm, count, notes })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'İşlem başarısız');
 
         markLocalBoatAction('contractor', contractorModalBoatId);
-        closeContractorModal();
-        const detail = [firm, count ? `${count} kişi` : ''].filter(Boolean).join(' • ');
-        showToast(`🔧 "${boat?.name || 'Tekne'}" için usta girişi işaretlendi!`);
+        document.getElementById('contractor-firm-input').value = '';
+        document.getElementById('contractor-count-input').value = '';
+        document.getElementById('contractor-notes-input').value = '';
+
+        const detail = [firm, count ? (count + ' kişi') : ''].filter(Boolean).join(' • ');
+        showToast('🔧 "' + (boat?.name || 'Tekne') + '" için ekip eklendi!');
         if (typeof sendMarinaNotification === 'function' && boat) {
-          sendMarinaNotification('🔧 Tekneye Usta Girişi Yapıldı', `"${boat.name}" teknesinde çalışma başladı${detail ? ' (' + detail + ')' : ''}.`, 'contractor-in', 'boats');
+          sendMarinaNotification('🔧 Yeni Taşeron / Usta Girişi', '"' + boat.name + '" teknesinde çalışma başladı' + (detail ? ' (' + detail + ')' : '') + '.', 'contractor-in', 'boats');
         }
         await loadData();
+        renderContractorModalList();
+      } catch (err) {
+        showToast(err.message || 'Sunucu hatası', true);
+      }
+    }
+
+    async function removeSingleContractor(boatId, contractorId, event) {
+      if (event) event.stopPropagation();
+      const boat = allBoats.find(b => b.id === boatId);
+      try {
+        const payload = contractorId ? { action: 'remove', contractorId } : { action: 'clear', active: false };
+        const res = await fetch('/api/boats/' + boatId + '/contractor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('İşlem başarısız');
+        showToast('✅ "' + (boat?.name || 'Tekne') + '" ekip çıkışı kaydedildi.');
+        await loadData();
+        if (contractorModalBoatId === boatId) renderContractorModalList();
       } catch (err) {
         showToast(err.message || 'Sunucu hatası', true);
       }
@@ -2150,14 +2251,14 @@
       if (!contractorModalBoatId) return;
       const boat = allBoats.find(b => b.id === contractorModalBoatId);
       try {
-        const res = await fetch(`/api/boats/${contractorModalBoatId}/contractor`, {
+        const res = await fetch('/api/boats/' + contractorModalBoatId + '/contractor', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ active: false })
+          body: JSON.stringify({ action: 'clear', active: false })
         });
         if (!res.ok) throw new Error('İşlem başarısız');
         closeContractorModal();
-        showToast(`✅ "${boat?.name || 'Tekne'}" usta çalışması sonlandırıldı.`);
+        showToast('✅ "' + (boat?.name || 'Tekne') + '" tüm taşeron çıkışları yapıldı.');
         await loadData();
       } catch (err) {
         showToast(err.message || 'Sunucu hatası', true);
@@ -2221,8 +2322,9 @@
         const formDateFormatted = b.form_date ? formatDateTr(b.form_date) : null;
         const updatedFormatted = formatDateTr(b.updated_at || b.created_at);
         const activeBoatReminders = allReminders.filter(r => !r.completed && r.boat_id === b.id).length;
-        const hasContractor = isBoatContractorActive(b);
-        const contractorLabel = hasContractor ? getContractorBadgeText(b.contractor) : '';
+        const activeContractors = getActiveContractors(b);
+        const hasContractor = activeContractors.length > 0;
+        const contractorLabel = hasContractor ? getBoatContractorSummary(b) : '';
         const isExpanded = boatsExpandAll || autoExpandSmallSearch || expandedBoatIds.has(b.id);
 
         return `
@@ -2239,7 +2341,7 @@
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <h3 class="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">${escapeHtml(b.name)}</h3>
                     ${hasContractor ? `
-                      <span class="text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-extrabold shrink-0 flex items-center gap-1 shadow-sm animate-pulse" title="${escapeHtml(b.contractor.notes || 'Bugün usta/taşeron çalışması var (20:00 sıfırlanır)')}">
+                      <span class="text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-extrabold shrink-0 flex items-center gap-1 shadow-sm animate-pulse" title="Bugün aktif taşeron/usta çalışması (Akşam 20:00 sıfırlanır)">
                         🔧 ${escapeHtml(contractorLabel)}
                       </span>
                     ` : ''}
@@ -2255,7 +2357,7 @@
                   </div>
                   <div class="flex items-center gap-1.5 text-[11px] text-sky-200/90 mt-0.5 truncate">
                     <span class="truncate"><strong>Kaptan:</strong> ${escapeHtml(captainFull)}</span>
-                    ${hasContractor && b.contractor.notes ? `<span class="text-orange-300 truncate">• ${escapeHtml(b.contractor.notes)}</span>` : ''}
+                    ${hasContractor && activeContractors.length === 1 && activeContractors[0].notes ? `<span class="text-orange-300 truncate">• ${escapeHtml(activeContractors[0].notes)}</span>` : ''}
                   </div>
                 </div>
               </div>
@@ -2263,7 +2365,7 @@
               <!-- Quick Contractor Toggle + Expand Chevron -->
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="openContractorModal('${b.id}', event)" class="px-2 py-1.5 rounded-xl text-[11px] font-extrabold transition active:scale-95 ${hasContractor ? 'bg-orange-500 hover:bg-orange-400 text-white shadow-sm' : 'bg-white/10 hover:bg-orange-500/80 text-orange-200 hover:text-white border border-orange-400/30'}" title="${hasContractor ? 'Usta çalışmasını düzenle veya sonlandır' : 'Bu tekneye taşeron / usta girişi işaretle'}">
-                  🔧<span class="hidden sm:inline ml-1">${hasContractor ? 'Usta Var' : 'Usta'}</span>
+                  🔧<span class="hidden sm:inline ml-1">${hasContractor ? (activeContractors.length > 1 ? (activeContractors.length + ' Ekip') : 'Usta Var') : 'Usta'}</span>
                 </button>
                 <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-sky-200 text-xs font-bold transition-transform ${isExpanded ? 'rotate-180' : ''}">▾</span>
               </div>
@@ -2280,7 +2382,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <button onclick="openContractorModal('${b.id}', event)" class="inline-flex items-center gap-1 ${hasContractor ? 'bg-orange-600 hover:bg-orange-500 text-white' : 'bg-orange-100 hover:bg-orange-200 text-orange-900'} px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm">
                     <span>🔧</span>
-                    <span>${hasContractor ? 'Usta Düzenle' : 'Usta Girişi'}</span>
+                    <span>${hasContractor ? ('Ekipler (' + activeContractors.length + ') / Ekle') : 'Usta Girişi'}</span>
                   </button>
 
                   ${REMINDERS_UI_ACTIVE ? `
@@ -2324,6 +2426,24 @@
                   </button>
                 </div>
               </div>
+
+              ${hasContractor ? `
+                <div class="bg-orange-50/95 border-b border-orange-200 px-3.5 py-2 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-orange-800">🔧 Bugün Çalışan Taşeronlar (${activeContractors.length} Ekip • 20:00 Sıfırlanır)</span>
+                    <button type="button" onclick="openContractorModal('${b.id}', event)" class="text-[11px] font-extrabold text-orange-700 hover:underline">+ Ekip Ekle</button>
+                  </div>
+                  ${activeContractors.map(c => `
+                    <div class="bg-white border border-orange-200/80 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs font-extrabold text-slate-900 truncate">🔧 ${escapeHtml(getContractorEntryLabel(c))}</div>
+                        ${c.notes ? `<div class="text-[11px] text-orange-800 truncate">${escapeHtml(c.notes)}</div>` : ''}
+                      </div>
+                      <button type="button" onclick="removeSingleContractor('${b.id}', '${escapeJsStr(c.id || '')}', event)" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 shrink-0 transition active:scale-95">✅ Çıktı</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
 
               <!-- CREW LIST (Compact Unified Responsive Rows) -->
               <div class="divide-y divide-slate-100">
@@ -4380,17 +4500,18 @@
     function applyContractorBadgeToCekekEl(boatEl, boatData) {
       if (!boatEl || !boatData) return;
       const matched = (typeof findMatchingRehberBoat === 'function') ? findMatchingRehberBoat(boatData, allBoats) : null;
-      const hasWork = matched && isBoatContractorActive(matched);
-      boatEl.classList.toggle('boat-has-contractor', Boolean(hasWork));
+      const teams = matched ? getActiveContractors(matched) : [];
+      const hasWork = teams.length > 0;
+      boatEl.classList.toggle('boat-has-contractor', hasWork);
       let badge = boatEl.querySelector('.contractor-map-badge');
       if (hasWork) {
         if (!badge) {
           badge = document.createElement('span');
           badge.className = 'contractor-map-badge';
-          badge.innerText = '🔧';
           boatEl.appendChild(badge);
         }
-        badge.title = 'Usta Çalışıyor: ' + getContractorBadgeText(matched.contractor);
+        badge.innerText = teams.length > 1 ? ('🔧' + teams.length) : '🔧';
+        badge.title = 'Çalışan Ekipler: ' + teams.map(getContractorEntryLabel).join(' | ');
       } else if (badge) {
         badge.remove();
       }
