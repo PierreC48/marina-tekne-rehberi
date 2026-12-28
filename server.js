@@ -228,6 +228,30 @@ function normalizeContractorsList(rawArray, legacySingle) {
   return list;
 }
 
+function mergeLastContractors(existingLast, archivedItems) {
+  const map = new Map();
+  const addItem = (item) => {
+    if (!item || typeof item !== 'object') return;
+    const firm = String(item.firm || '').trim().slice(0, 100);
+    const notes = String(item.notes || '').trim().slice(0, 200);
+    const parsedCount = Number(item.count);
+    const count = (Number.isFinite(parsedCount) && parsedCount > 0) ? Math.min(99, Math.round(parsedCount)) : null;
+    if (!firm && !notes && !count) return;
+    const key = `${firm.toLocaleLowerCase('tr-TR')}|${notes.toLocaleLowerCase('tr-TR')}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        firm,
+        count,
+        notes,
+        date: item.date || (item.entered_at || new Date().toISOString()).slice(0, 10)
+      });
+    }
+  };
+  (Array.isArray(archivedItems) ? archivedItems : []).forEach(addItem);
+  (Array.isArray(existingLast) ? existingLast : []).forEach(addItem);
+  return Array.from(map.values()).slice(0, 5);
+}
+
 function purgeExpiredContractors(persistIfChanged = false) {
   if (!inMemoryDb || !Array.isArray(inMemoryDb.boats)) return false;
   let changed = false;
@@ -236,16 +260,21 @@ function purgeExpiredContractors(persistIfChanged = false) {
     if (!b) continue;
     const prevList = Array.isArray(b.contractors) ? b.contractors : (b.contractor && b.contractor.active ? [b.contractor] : []);
     if (prevList.length > 0) {
+      const expired = [];
       const filtered = prevList.filter(c => {
         const expMs = new Date(c && c.expires_at || 0).getTime();
-        return expMs && nowMs < expMs;
+        const isActive = expMs && nowMs < expMs;
+        if (!isActive && c) expired.push(c);
+        return isActive;
       });
       if (filtered.length !== prevList.length) {
+        b.last_contractors = mergeLastContractors(b.last_contractors, expired);
         b.contractors = filtered;
         b.contractor = filtered.length > 0 ? filtered[0] : null;
         changed = true;
       }
     } else if (b.contractor && b.contractor.active) {
+      b.last_contractors = mergeLastContractors(b.last_contractors, [b.contractor]);
       b.contractor = null;
       b.contractors = [];
       changed = true;
@@ -293,6 +322,7 @@ function normalizeSingleBoat(b) {
     flag: String(b.flag || '').trim().slice(0, 60),
     contractors,
     contractor: contractors.length > 0 ? contractors[0] : null,
+    last_contractors: mergeLastContractors(b.last_contractors, []),
     notes: String(b.notes || '').trim(),
     image_url: '',
     form_date: formDate,
@@ -332,6 +362,7 @@ function deduplicateAndNormalizeBoats(boatsArray) {
         flag: newer.flag || older.flag || '',
         contractors: normalizeContractorsList([...(newer.contractors || []), ...(older.contractors || [])], newer.contractor || older.contractor),
         contractor: normalizeContractorsList([...(newer.contractors || []), ...(older.contractors || [])], newer.contractor || older.contractor)[0] || null,
+        last_contractors: mergeLastContractors(newer.last_contractors, older.last_contractors),
         image_url: newer.image_url || older.image_url,
         notes: newer.notes || older.notes,
         form_date: newer.form_date >= older.form_date ? newer.form_date : older.form_date,
@@ -1490,8 +1521,15 @@ const server = http.createServer(async (req, res) => {
         };
         list.push(addedEntry);
       } else if (action === 'remove' && body.contractorId) {
+        const removed = list.filter(c => c.id === String(body.contractorId));
+        if (removed.length > 0) {
+          boat.last_contractors = mergeLastContractors(boat.last_contractors, removed);
+        }
         list = list.filter(c => c.id !== String(body.contractorId));
       } else if (action === 'clear') {
+        if (list.length > 0) {
+          boat.last_contractors = mergeLastContractors(boat.last_contractors, list);
+        }
         list = [];
       }
 

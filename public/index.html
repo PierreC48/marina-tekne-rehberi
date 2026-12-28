@@ -165,6 +165,16 @@
       white-space: nowrap;
     }
 
+    #cekek-map-container.cekek-work-focus .boat-item:not(.boat-has-contractor) {
+      opacity: 0.2 !important;
+      filter: grayscale(80%) !important;
+    }
+    #cekek-map-container.cekek-work-focus .boat-item.boat-has-contractor {
+      opacity: 1 !important;
+      z-index: 45 !important;
+      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.75), 0 8px 20px rgba(234, 88, 12, 0.65) !important;
+    }
+
     /* Çekek Sahası Saydamlık, Mobil ve Panel Stilleri */
     #cekek-map-wrapper {
       touch-action: none !important;
@@ -366,6 +376,10 @@
               <span>Çalışma Olanlar</span>
               <span id="contractor-active-count" class="bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
             </button>
+            <button type="button" id="btn-contractor-report" onclick="openContractorReportModal()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition active:scale-95" title="Bugün çalışan taşeronların günlük raporunu kopyala veya WhatsApp'ta paylaş">
+              <span>📋</span>
+              <span>Rapor</span>
+            </button>
             <button type="button" id="btn-sort-boats" onclick="toggleBoatsSortMode()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95">
               <span id="boats-sort-label">🔤 A–Z Sıralı</span>
             </button>
@@ -535,6 +549,13 @@
             />
             <span class="absolute left-2 text-xs text-slate-400">🔍</span>
           </div>
+
+          <!-- Highlight Active Contractor Boats on Map -->
+          <button type="button" id="cekek-highlight-work-btn" onclick="toggleCekekWorkHighlight()" class="inline-flex items-center gap-1 bg-orange-950/80 hover:bg-orange-600 text-orange-200 hover:text-white border border-orange-500/50 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm active:scale-95" title="Krokide sadece bugün usta çalışan tekneleri öne çıkar">
+            <span>🔧</span>
+            <span class="hidden md:inline">Çalışanlar</span>
+            <span id="cekek-work-count" class="bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+          </button>
 
           <!-- Add Boat to Yard -->
           <button type="button" onclick="openAddCekekBoatModal()" class="inline-flex items-center gap-1 bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95">
@@ -1428,6 +1449,17 @@
         </div>
       </div>
 
+      <!-- Recent / Yesterday's Teams (1-Tap Repeat) -->
+      <div id="contractor-recent-section" class="hidden space-y-1.5 pt-1 border-t border-slate-100">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800 flex items-center gap-1">
+          <span>🕒</span>
+          <span>Son Gelen Ekipler (Tek Tıkla Tekrar Ekle)</span>
+        </span>
+        <div id="contractor-recent-list" class="flex items-center gap-1.5 flex-wrap">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
       <!-- Add New Contractor / Team Form -->
       <form onsubmit="saveContractorModal(event)" class="space-y-2.5 pt-1 border-t border-slate-100">
         <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1">
@@ -1450,6 +1482,19 @@
           </div>
         </div>
 
+        <!-- 1-Tap Work Category Chips -->
+        <div class="flex items-center gap-1 flex-wrap">
+          <span class="text-[10px] font-bold text-slate-400 mr-0.5">Hızlı İş:</span>
+          <button type="button" onclick="pickContractorTag('Motor')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-orange-100 hover:text-orange-900 text-slate-700 border border-slate-200 transition active:scale-95">Motor</button>
+          <button type="button" onclick="pickContractorTag('Elektrik')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-orange-100 hover:text-orange-900 text-slate-700 border border-slate-200 transition active:scale-95">Elektrik</button>
+          <button type="button" onclick="pickContractorTag('Boya')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-orange-100 hover:text-orange-900 text-slate-700 border border-slate-200 transition active:scale-95">Boya</button>
+          <button type="button" onclick="pickContractorTag('Krom')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-orange-100 hover:text-orange-900 text-slate-700 border border-slate-200 transition active:scale-95">Krom</button>
+          <button type="button" onclick="pickContractorTag('Marangoz')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-orange-100 hover:text-orange-900 text-slate-700 border border-slate-200 transition active:scale-95">Marangoz</button>
+          <button type="button" onclick="pickContractorTag('Klima')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-orange-100 hover:text-orange-900 text-slate-700 border border-slate-200 transition active:scale-95">Klima</button>
+          <button type="button" onclick="pickContractorTag('Tesisat')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-orange-100 hover:text-orange-900 text-slate-700 border border-slate-200 transition active:scale-95">Tesisat</button>
+          <button type="button" onclick="pickContractorTag('Temizlik')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-orange-100 hover:text-orange-900 text-slate-700 border border-slate-200 transition active:scale-95">Temizlik</button>
+        </div>
+
         <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5 text-[11px] text-orange-900 font-medium flex items-start gap-2">
           <span>🕗</span>
           <span>Aynı tekneye birden fazla firma ekleyebilirsiniz. Her girişte personele bildirim gider; tüm işaretler <strong>akşam 20:00'de (TR saati)</strong> otomatik sıfırlanır.</span>
@@ -1460,6 +1505,30 @@
           <button type="submit" id="contractor-save-btn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-orange-600 hover:bg-orange-500 text-white shadow-sm active:scale-95 transition">＋ Ekip Ekle</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GÜNLÜK TAŞERON RAPORU (KOPYALA & WHATSAPP) -->
+  <div id="contractor-report-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl p-4 sm:p-5 max-w-lg w-full max-h-[90vh] flex flex-col border border-emerald-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span>📋</span>
+            <span>Günlük Taşeron / Usta Raporu</span>
+          </h3>
+          <p id="contractor-report-subtitle" class="text-xs font-semibold text-emerald-700 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeContractorReportModal()" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
+      </div>
+
+      <textarea id="contractor-report-textarea" readonly rows="10" class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none resize-none"></textarea>
+
+      <div class="flex items-center justify-end gap-2 flex-wrap pt-1">
+        <button type="button" onclick="closeContractorReportModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Kapat</button>
+        <button type="button" onclick="copyContractorReport()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-white shadow-sm active:scale-95 transition">📋 Metni Kopyala</button>
+        <button type="button" onclick="shareContractorReportWhatsApp()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-green-600 hover:bg-green-500 text-white shadow-sm active:scale-95 transition">💬 WhatsApp'ta Paylaş</button>
+      </div>
     </div>
   </div>
 
@@ -1646,7 +1715,7 @@
     // Register Service Worker for Offline PWA support
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=29').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=30').then(reg => {
           reg.update().catch(() => {});
         }).catch(err => {
           console.warn('SW kaydı başarısız:', err);
@@ -2082,9 +2151,17 @@
     function applyBoatsViewFilters() {
       const q = (document.getElementById('search-input')?.value || '').trim().toLocaleLowerCase('tr-TR');
 
-      const activeContractorCount = allBoats.filter(isBoatContractorActive).length;
+      const activeWorkBoats = allBoats.filter(isBoatContractorActive);
+      const activeContractorCount = activeWorkBoats.length;
+      const totalWorkPeople = activeWorkBoats.reduce((sum, b) => sum + getActiveContractors(b).reduce((s, c) => s + (Number(c.count) || 0), 0), 0);
       const countEl = document.getElementById('contractor-active-count');
-      if (countEl) countEl.innerText = activeContractorCount;
+      if (countEl) {
+        countEl.innerText = totalWorkPeople > 0
+          ? (activeContractorCount + ' Tekne • ' + totalWorkPeople + ' Kişi')
+          : String(activeContractorCount);
+      }
+      const reportBtn = document.getElementById('btn-contractor-report');
+      if (reportBtn) reportBtn.classList.toggle('hidden', activeContractorCount === 0);
       const filterBtn = document.getElementById('btn-filter-contractors');
       if (filterBtn) {
         filterBtn.className = boatsFilterOnlyContractors
@@ -2170,6 +2247,157 @@
       }).join('');
     }
 
+    function pickContractorTag(tag) {
+      const inp = document.getElementById('contractor-notes-input');
+      if (!inp) return;
+      const cur = inp.value.trim();
+      if (!cur) {
+        inp.value = tag;
+      } else if (!cur.toLocaleLowerCase('tr-TR').includes(tag.toLocaleLowerCase('tr-TR'))) {
+        inp.value = cur + ', ' + tag;
+      }
+      inp.focus();
+    }
+
+    function renderContractorRecentList() {
+      const boat = allBoats.find(b => b.id === contractorModalBoatId);
+      const sec = document.getElementById('contractor-recent-section');
+      const listEl = document.getElementById('contractor-recent-list');
+      if (!boat || !sec || !listEl) return;
+
+      const activeKeys = new Set(getActiveContractors(boat).map(c => ((c.firm || '') + '|' + (c.notes || '')).toLocaleLowerCase('tr-TR')));
+      const recent = (Array.isArray(boat.last_contractors) ? boat.last_contractors : []).filter(r => {
+        const k = ((r.firm || '') + '|' + (r.notes || '')).toLocaleLowerCase('tr-TR');
+        return !activeKeys.has(k);
+      });
+
+      if (recent.length === 0) {
+        sec.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      sec.classList.remove('hidden');
+      listEl.innerHTML = recent.map((r, idx) => {
+        const labelParts = [];
+        if (r.firm) labelParts.push(r.firm);
+        if (r.count) labelParts.push(r.count + ' kişi');
+        if (r.notes) labelParts.push(r.notes);
+        const text = labelParts.join(' • ') || 'Usta Ekibi';
+        return '<button type="button" onclick="quickRepeatContractor(' + idx + ')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-50 hover:bg-orange-100 text-sky-900 hover:text-orange-950 border border-sky-200 hover:border-orange-300 transition active:scale-95"><span>↻</span><span>' + escapeHtml(text) + '</span></button>';
+      }).join('');
+    }
+
+    async function quickRepeatContractor(recentIdx) {
+      const boat = allBoats.find(b => b.id === contractorModalBoatId);
+      if (!boat) return;
+      const activeKeys = new Set(getActiveContractors(boat).map(c => ((c.firm || '') + '|' + (c.notes || '')).toLocaleLowerCase('tr-TR')));
+      const recent = (Array.isArray(boat.last_contractors) ? boat.last_contractors : []).filter(r => {
+        const k = ((r.firm || '') + '|' + (r.notes || '')).toLocaleLowerCase('tr-TR');
+        return !activeKeys.has(k);
+      });
+      const item = recent[recentIdx];
+      if (!item) return;
+
+      try {
+        const res = await fetch('/api/boats/' + boat.id + '/contractor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'add',
+            active: true,
+            firm: item.firm || '',
+            count: item.count || null,
+            notes: item.notes || ''
+          })
+        });
+        if (!res.ok) throw new Error('Eklenemedi');
+        markLocalBoatAction('contractor', boat.id);
+        const detail = [item.firm, item.count ? (item.count + ' kişi') : ''].filter(Boolean).join(' • ');
+        showToast('↻ "' + boat.name + '" için önceki ekip tekrar eklendi!');
+        if (typeof sendMarinaNotification === 'function') {
+          sendMarinaNotification('🔧 Yeni Taşeron / Usta Girişi', '"' + boat.name + '" teknesinde çalışma başladı' + (detail ? ' (' + detail + ')' : '') + '.', 'contractor-in', 'boats');
+        }
+        await loadData();
+        renderContractorModalList();
+        renderContractorRecentList();
+        renderContractorRecentList();
+      } catch (err) {
+        showToast(err.message || 'Sunucu hatası', true);
+      }
+    }
+
+    function buildContractorReportText() {
+      const todayStr = new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const activeBoats = allBoats
+        .filter(isBoatContractorActive)
+        .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
+      const totalPeople = activeBoats.reduce((sum, b) => sum + getActiveContractors(b).reduce((s, c) => s + (Number(c.count) || 0), 0), 0);
+      const totalTeams = activeBoats.reduce((sum, b) => sum + getActiveContractors(b).length, 0);
+
+      let lines = [
+        '📋 ' + todayStr + ' — Sahada Çalışan Taşeronlar',
+        '⛵ ' + activeBoats.length + ' Tekne • 🔧 ' + totalTeams + ' Ekip' + (totalPeople > 0 ? (' • 👷 ' + totalPeople + ' Kişi') : ''),
+        ''
+      ];
+
+      activeBoats.forEach((b, i) => {
+        const teams = getActiveContractors(b).map(c => {
+          let t = getContractorEntryLabel(c);
+          if (c.notes) t += ' [' + c.notes + ']';
+          return t;
+        }).join(' | ');
+        lines.push((i + 1) + '. ' + b.name + ' — ' + teams);
+      });
+
+      return { text: lines.join('\n'), boatsCount: activeBoats.length, totalTeams, totalPeople };
+    }
+
+    function openContractorReportModal() {
+      const rep = buildContractorReportText();
+      const ta = document.getElementById('contractor-report-textarea');
+      const sub = document.getElementById('contractor-report-subtitle');
+      if (ta) ta.value = rep.text;
+      if (sub) sub.innerText = rep.boatsCount + ' tekne • ' + rep.totalTeams + ' ekip' + (rep.totalPeople > 0 ? (' • ' + rep.totalPeople + ' kişi') : '');
+      document.getElementById('contractor-report-modal')?.classList.remove('hidden');
+    }
+
+    function closeContractorReportModal() {
+      document.getElementById('contractor-report-modal')?.classList.add('hidden');
+    }
+
+    async function copyContractorReport() {
+      const text = document.getElementById('contractor-report-textarea')?.value || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('📋 Günlük taşeron raporu panoya kopyalandı!');
+      } catch (e) {
+        const ta = document.getElementById('contractor-report-textarea');
+        if (ta) { ta.select(); document.execCommand('copy'); }
+        showToast('📋 Rapor kopyalandı!');
+      }
+    }
+
+    function shareContractorReportWhatsApp() {
+      const text = document.getElementById('contractor-report-textarea')?.value || '';
+      const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+      window.open(url, '_blank', 'noopener');
+    }
+
+    let cekekWorkHighlightActive = false;
+    function toggleCekekWorkHighlight() {
+      cekekWorkHighlightActive = !cekekWorkHighlightActive;
+      const container = document.getElementById('cekek-map-container');
+      if (container) container.classList.toggle('cekek-work-focus', cekekWorkHighlightActive);
+      const btn = document.getElementById('cekek-highlight-work-btn');
+      if (btn) {
+        btn.className = cekekWorkHighlightActive
+          ? 'inline-flex items-center gap-1 bg-orange-600 hover:bg-orange-500 text-white border border-orange-300 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-md active:scale-95'
+          : 'inline-flex items-center gap-1 bg-orange-950/80 hover:bg-orange-600 text-orange-200 hover:text-white border border-orange-500/50 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition shadow-sm active:scale-95';
+      }
+      showToast(cekekWorkHighlightActive ? '🔧 Krokide sadece çalışan tekneler vurgulandı.' : '🗺️ Tüm tekneler normal görünüme döndü.');
+    }
+
     function openContractorModal(boatId, event) {
       if (event) event.stopPropagation();
       const boat = allBoats.find(b => b.id === boatId);
@@ -2183,6 +2411,7 @@
 
       populateContractorFirmSuggestions();
       renderContractorModalList();
+      renderContractorRecentList();
 
       document.getElementById('contractor-modal').classList.remove('hidden');
       setTimeout(() => document.getElementById('contractor-firm-input')?.focus(), 80);
@@ -2241,7 +2470,7 @@
         if (!res.ok) throw new Error('İşlem başarısız');
         showToast('✅ "' + (boat?.name || 'Tekne') + '" ekip çıkışı kaydedildi.');
         await loadData();
-        if (contractorModalBoatId === boatId) renderContractorModalList();
+        if (contractorModalBoatId === boatId) { renderContractorModalList(); renderContractorRecentList(); }
       } catch (err) {
         showToast(err.message || 'Sunucu hatası', true);
       }
@@ -4518,10 +4747,16 @@
     }
 
     function refreshCekekContractorBadges() {
+      let workOnMap = 0;
       document.querySelectorAll('#cekek-map-container .boat-item').forEach(el => {
         const boatData = (cekekState.boats || []).find(b => b.id === el.id);
-        if (boatData) applyContractorBadgeToCekekEl(el, boatData);
+        if (boatData) {
+          applyContractorBadgeToCekekEl(el, boatData);
+          if (el.classList.contains('boat-has-contractor')) workOnMap++;
+        }
       });
+      const mapCountEl = document.getElementById('cekek-work-count');
+      if (mapCountEl) mapCountEl.innerText = workOnMap;
     }
 
     function renderCekekBoatElement(boatData) {
