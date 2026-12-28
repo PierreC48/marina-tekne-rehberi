@@ -2262,16 +2262,163 @@
       return !String(b.flag || '').trim() || !getBoatPrimaryPhone(b);
     }
 
-    function highlightSearchText(text, rawQuery) {
-      const safe = escapeHtml(text || '');
-      const q = String(rawQuery || '').trim();
-      if (!q || q.length < 2) return safe;
-      try {
-        const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        return safe.replace(new RegExp('(' + escapedQ + ')', 'gi'), '<mark class="search-hl">$1</mark>');
-      } catch (e) {
-        return safe;
+    function foldSearchText(str) {
+      return String(str || '')
+        .replace(/[İIıi]/g, 'i')
+        .replace(/[Ğğ]/g, 'g')
+        .replace(/[Üü]/g, 'u')
+        .replace(/[Şş]/g, 's')
+        .replace(/[Öö]/g, 'o')
+        .replace(/[Çç]/g, 'c')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function compactSearchText(str) {
+      return foldSearchText(str).replace(/[^a-z0-9]/g, '');
+    }
+
+    function getBaseBoatNameFolded(name) {
+      const folded = foldSearchText(name);
+      return folded
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/\b(my|sy|sb|yb|gulet|kat|bot|tekne|teknesi|yat)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim() || folded;
+    }
+
+    function isSubsequenceMatch(needle, haystack) {
+      if (!needle || !haystack || needle.length < 4 || needle.length > haystack.length) return false;
+      let i = 0, j = 0;
+      while (i < needle.length && j < haystack.length) {
+        if (needle[i] === haystack[j]) i++;
+        j++;
       }
+      return i === needle.length && (haystack.length - needle.length) <= 3;
+    }
+
+    function scoreBoatSearchMatch(b, rawQuery) {
+      const qFold = foldSearchText(rawQuery);
+      const qCompact = compactSearchText(rawQuery);
+      if (!qFold && !qCompact) return 1;
+
+      const nameFold = foldSearchText(b.name || '');
+      const nameCompact = compactSearchText(b.name || '');
+      const baseFold = getBaseBoatNameFolded(b.name || '');
+      const baseCompact = compactSearchText(baseFold);
+      const nameWords = nameFold.split(/[^a-z0-9]+/).filter(Boolean);
+
+      let score = 0;
+
+      // 1. Exact boat name match (e.g. "MA" -> "Ma" or "MA(GULET)")
+      if (nameFold === qFold || baseFold === qFold || (qCompact && (nameCompact === qCompact || baseCompact === qCompact))) {
+        score = Math.max(score, 1000);
+      }
+      // 2. Boat name starts with exact whole word (e.g. "ma" -> "Ma ...")
+      else if (nameWords.length > 0 && nameWords[0] === qFold) {
+        score = Math.max(score, 900);
+      }
+      // 3. Boat name starts with query (e.g. "ma" -> "Manta", "Marık", "Mayam")
+      else if (nameFold.startsWith(qFold) || baseFold.startsWith(qFold) || (qCompact.length >= 2 && (nameCompact.startsWith(qCompact) || baseCompact.startsWith(qCompact)))) {
+        score = Math.max(score, 780);
+      }
+      // 4. Any word in boat name equals or starts with query (e.g. "hawk" -> "Toma Hawk", "cat" -> "Mad Cat")
+      else if (nameWords.some(w => w === qFold)) {
+        score = Math.max(score, 700);
+      } else if (nameWords.some(w => w.startsWith(qFold))) {
+        score = Math.max(score, 620);
+      }
+      // 5. Boat name contains query (normal or space/hyphen-stripped, e.g. "bline" -> "B-line", "manta 33" -> "Manta33")
+      else if (nameFold.includes(qFold) || (qCompact.length >= 2 && nameCompact.includes(qCompact))) {
+        score = Math.max(score, 480);
+      }
+      // 6. Fuzzy / minor typo match on boat name for queries >= 4 chars (e.g. "belazure" -> "Bellazure")
+      else if (qCompact.length >= 4 && (isSubsequenceMatch(qCompact, baseCompact) || isSubsequenceMatch(qCompact, nameCompact))) {
+        score = Math.max(score, 320);
+      }
+
+      // 7. Captain name match
+      const captainFold = foldSearchText((b.captain_name || '') + ' ' + (b.captain_surname || ''));
+      if (captainFold) {
+        if (captainFold === qFold) score = Math.max(score, 420);
+        else if (captainFold.startsWith(qFold) || captainFold.split(' ').some(w => w.startsWith(qFold))) score = Math.max(score, 340);
+        else if (captainFold.includes(qFold)) score = Math.max(score, 260);
+      }
+
+      // 8. Crew name, role, or digits-only phone match
+      const qDigits = String(rawQuery || '').replace(/\D/g, '');
+      const crewList = Array.isArray(b.crew) ? b.crew : [];
+      for (const c of crewList) {
+        const cName = foldSearchText((c.name || '') + ' ' + (c.surname || ''));
+        const cRole = foldSearchText(c.role || '');
+        const cDigits = String(c.phone || '').replace(/\D/g, '');
+        if (qDigits.length >= 3 && cDigits.includes(qDigits)) {
+          score = Math.max(score, 360);
+        } else if (cName && (cName.startsWith(qFold) || cName.split(' ').some(w => w.startsWith(qFold)))) {
+          score = Math.max(score, 290);
+        } else if (cName.includes(qFold)) {
+          score = Math.max(score, 210);
+        } else if (qFold.length >= 3 && cRole.includes(qFold)) {
+          score = Math.max(score, 160);
+        }
+      }
+
+      // 9. Active contractor firm / notes match
+      const activeTeams = getActiveContractors(b);
+      if (activeTeams.length > 0) {
+        if (qFold.length >= 3 && ('usta'.includes(qFold) || 'taseron'.includes(qFold))) {
+          score = Math.max(score, 200);
+        } else if (activeTeams.some(c => foldSearchText(c.firm || '').includes(qFold) || foldSearchText(c.notes || '').includes(qFold))) {
+          score = Math.max(score, 180);
+        }
+      }
+
+      // 10. Flag match (only boost strongly when query >= 3 chars so short names like "MA" aren't buried by Malta/Alman)
+      const flagFold = foldSearchText(b.flag || '');
+      if (flagFold && flagFold.includes(qFold)) {
+        score = Math.max(score, qFold.length >= 3 ? 140 : 40);
+      }
+
+      // 11. Multi-word query across all fields (e.g. "ares muhammed" or "manta 33")
+      const tokens = qFold.split(' ').filter(t => t.length >= 1);
+      if (score === 0 && tokens.length >= 2) {
+        const combined = [
+          nameFold,
+          nameCompact,
+          captainFold,
+          flagFold,
+          ...crewList.map(c => foldSearchText((c.name || '') + ' ' + (c.surname || '') + ' ' + (c.phone || '')))
+        ].join(' ');
+        if (tokens.every(t => combined.includes(t))) {
+          score = 300;
+        }
+      }
+
+      return score;
+    }
+
+    function highlightSearchText(text, rawQuery) {
+      const str = String(text || '');
+      const qFold = foldSearchText(rawQuery);
+      if (!qFold || qFold.length < 1) return escapeHtml(str);
+      // Find match position on Turkish-folded string (1:1 character length mapping for TR letters)
+      const foldedStr = str
+        .replace(/[İIıi]/g, 'i')
+        .replace(/[Ğğ]/g, 'g')
+        .replace(/[Üü]/g, 'u')
+        .replace(/[Şş]/g, 's')
+        .replace(/[Öö]/g, 'o')
+        .replace(/[Çç]/g, 'c')
+        .toLowerCase();
+      const idx = foldedStr.indexOf(qFold);
+      if (idx === -1) return escapeHtml(str);
+      const before = str.slice(0, idx);
+      const match = str.slice(idx, idx + qFold.length);
+      const after = str.slice(idx + qFold.length);
+      return escapeHtml(before) + '<mark class="search-hl">' + escapeHtml(match) + '</mark>' + escapeHtml(after);
     }
 
     function setBoatsQuickFilter(filterKey) {
@@ -2623,39 +2770,40 @@
         if (boatsQuickFilter === 'tr_flag' && !isBoatTurkishFlag(b)) return false;
         if (boatsQuickFilter === 'foreign_flag' && !isBoatForeignFlag(b)) return false;
         if (boatsQuickFilter === 'missing_info' && !isBoatMissingInfo(b)) return false;
-        if (boatsSelectedAlpha && getBoatInitialLetter(b.name) !== boatsSelectedAlpha) return false;
-        if (!q) return true;
-        const boatNameMatch = (b.name || '').toLocaleLowerCase('tr-TR').includes(q);
-        const flagMatch = (b.flag || '').toLocaleLowerCase('tr-TR').includes(q);
-        const activeTeams = getActiveContractors(b);
-        const contractorMatch = activeTeams.length > 0 && (
-          activeTeams.some(c =>
-            (c.firm || '').toLocaleLowerCase('tr-TR').includes(q) ||
-            (c.notes || '').toLocaleLowerCase('tr-TR').includes(q)
-          ) || 'usta'.includes(q) || 'taşeron'.includes(q) || 'taseron'.includes(q)
-        );
-        const captainMatch = ((b.captain_name || '') + ' ' + (b.captain_surname || '')).toLocaleLowerCase('tr-TR').includes(q);
-        const crewMatch = (b.crew || []).some(c =>
-          (c.name + ' ' + c.surname).toLocaleLowerCase('tr-TR').includes(q) ||
-          (c.role || '').toLocaleLowerCase('tr-TR').includes(q) ||
-          (c.phone || '').includes(q)
-        );
-        return boatNameMatch || flagMatch || contractorMatch || captainMatch || crewMatch;
+        // When user actively types a search query, don't block results with a previously clicked A-Z letter
+        if (!rawQuery && boatsSelectedAlpha && getBoatInitialLetter(b.name) !== boatsSelectedAlpha) return false;
+        if (!rawQuery) return true;
+        return scoreBoatSearchMatch(b, rawQuery) > 0;
       });
 
-      // Always pin starred boats first, then active contractor boats, then sort mode!
-      list.sort((a, b) => {
-        const aPin = a.pinned ? 1 : 0;
-        const bPin = b.pinned ? 1 : 0;
-        if (aPin !== bPin) return bPin - aPin;
-        const aWork = isBoatContractorActive(a) ? 1 : 0;
-        const bWork = isBoatContractorActive(b) ? 1 : 0;
-        if (aWork !== bWork) return bWork - aWork;
-        if (boatsSortMode === 'az') {
+      if (rawQuery) {
+        // Relevance-first sorting when searching (exact match like "MA" -> "Ma" is ALWAYS #1!)
+        const scoreMap = new Map();
+        list.forEach(b => scoreMap.set(b.id, scoreBoatSearchMatch(b, rawQuery)));
+        list.sort((a, b) => {
+          const sa = scoreMap.get(a.id) || 0;
+          const sb = scoreMap.get(b.id) || 0;
+          if (sa !== sb) return sb - sa;
+          const aPin = a.pinned ? 1 : 0;
+          const bPin = b.pinned ? 1 : 0;
+          if (aPin !== bPin) return bPin - aPin;
           return (a.name || '').localeCompare(b.name || '', 'tr');
-        }
-        return new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0);
-      });
+        });
+      } else {
+        // Default browsing order: starred boats first, then active contractor boats, then sort mode
+        list.sort((a, b) => {
+          const aPin = a.pinned ? 1 : 0;
+          const bPin = b.pinned ? 1 : 0;
+          if (aPin !== bPin) return bPin - aPin;
+          const aWork = isBoatContractorActive(a) ? 1 : 0;
+          const bWork = isBoatContractorActive(b) ? 1 : 0;
+          if (aWork !== bWork) return bWork - aWork;
+          if (boatsSortMode === 'az') {
+            return (a.name || '').localeCompare(b.name || '', 'tr');
+          }
+          return new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0);
+        });
+      }
 
       const summaryEl = document.getElementById('boats-visible-summary');
       if (summaryEl) summaryEl.innerText = list.length + ' / ' + allBoats.length + ' tekne';
@@ -2954,19 +3102,29 @@
     }, { passive: true });
 
     function handleSearch(query) {
-      const q = query.trim().toLowerCase();
+      const raw = String(query || '').trim();
+      const qFold = foldSearchText(raw);
+      const qCompact = compactSearchText(raw);
+      const qDigits = raw.replace(/\D/g, '');
       const clr = document.getElementById('search-clear-btn');
-      if (clr) clr.classList.toggle('hidden', !q);
+      if (clr) clr.classList.toggle('hidden', !raw);
       applyBoatsViewFilters();
 
       const filteredContacts = allContacts.filter(c => {
-        return `${c.name} ${c.surname}`.toLowerCase().includes(q) ||
-               (c.boat_name || '').toLowerCase().includes(q) ||
-               (c.role || '').toLowerCase().includes(q) ||
-               (c.phone || '').includes(q);
+        if (!qFold && !qCompact) return true;
+        const fullFold = foldSearchText(`${c.name || ''} ${c.surname || ''}`);
+        const boatFold = foldSearchText(c.boat_name || '');
+        const boatCompact = compactSearchText(c.boat_name || '');
+        const roleFold = foldSearchText(c.role || '');
+        const phoneDigits = String(c.phone || '').replace(/\D/g, '');
+        return fullFold.includes(qFold) ||
+               boatFold.includes(qFold) ||
+               (qCompact.length >= 2 && boatCompact.includes(qCompact)) ||
+               roleFold.includes(qFold) ||
+               (qDigits.length >= 3 && phoneDigits.includes(qDigits));
       });
       renderContacts(filteredContacts);
-      renderReminders(q);
+      renderReminders(qFold);
     }
 
     // Render Boats View (with Form Date, Last Updated, Stale Badge & 1-Tap vCard)
@@ -6334,16 +6492,33 @@
       }
     }
 
-    // Enhanced Search inside Çekek Yard
+    // Enhanced Search inside Çekek Yard (Relevance-ranked, Turkish & spacing tolerant)
     function searchCekekBoat(query) {
       const q = String(query || '').trim();
       if (!q) return;
 
-      const normQ = cleanBoatName(q);
-      const match = cekekState.boats.find(b => {
-        const nb = cleanBoatName(b.name);
-        return nb === normQ || nb.includes(normQ) || normQ.includes(nb);
-      });
+      const qFold = foldSearchText(q);
+      const qCompact = compactSearchText(q);
+      let bestMatch = null;
+      let bestScore = 0;
+
+      for (const b of (cekekState.boats || [])) {
+        const nameFold = foldSearchText(b.name || '');
+        const nameCompact = compactSearchText(b.name || '');
+        const baseFold = getBaseBoatNameFolded(b.name || '');
+        const baseCompact = compactSearchText(baseFold);
+        let sc = 0;
+        if (nameFold === qFold || baseFold === qFold || (qCompact && (nameCompact === qCompact || baseCompact === qCompact))) sc = 1000;
+        else if (nameFold.startsWith(qFold) || baseFold.startsWith(qFold) || (qCompact.length >= 2 && baseCompact.startsWith(qCompact))) sc = 750;
+        else if (nameFold.includes(qFold) || (qCompact.length >= 2 && nameCompact.includes(qCompact))) sc = 450;
+        else if (qCompact.length >= 4 && isSubsequenceMatch(qCompact, baseCompact)) sc = 250;
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestMatch = b;
+        }
+      }
+
+      const match = bestMatch;
 
       if (match) {
         selectCekekBoat(match.id);
