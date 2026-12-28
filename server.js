@@ -292,6 +292,22 @@ setInterval(() => {
   purgeExpiredContractors(true);
 }, 60 * 1000).unref();
 
+function logActivity(type, icon, text, boatName = '') {
+  if (!inMemoryDb) return;
+  if (!Array.isArray(inMemoryDb.activity_log)) inMemoryDb.activity_log = [];
+  inMemoryDb.activity_log.unshift({
+    id: crypto.randomUUID(),
+    type: String(type || 'info'),
+    icon: String(icon || '📌'),
+    text: String(text || '').trim().slice(0, 260),
+    boatName: String(boatName || '').trim().slice(0, 120),
+    at: new Date().toISOString()
+  });
+  if (inMemoryDb.activity_log.length > 80) {
+    inMemoryDb.activity_log = inMemoryDb.activity_log.slice(0, 80);
+  }
+}
+
 function normalizeSingleBoat(b) {
   const nowIso = new Date().toISOString();
   const createdAt = b.created_at || nowIso;
@@ -320,6 +336,7 @@ function normalizeSingleBoat(b) {
     captain_name: captainName,
     captain_surname: captainSurname,
     flag: String(b.flag || '').trim().slice(0, 60),
+    pinned: Boolean(b.pinned),
     contractors,
     contractor: contractors.length > 0 ? contractors[0] : null,
     last_contractors: mergeLastContractors(b.last_contractors, []),
@@ -360,6 +377,7 @@ function deduplicateAndNormalizeBoats(boatsArray) {
         captain_name: newer.captain_name || older.captain_name,
         captain_surname: newer.captain_surname || older.captain_surname,
         flag: newer.flag || older.flag || '',
+        pinned: Boolean(newer.pinned || older.pinned),
         contractors: normalizeContractorsList([...(newer.contractors || []), ...(older.contractors || [])], newer.contractor || older.contractor),
         contractor: normalizeContractorsList([...(newer.contractors || []), ...(older.contractors || [])], newer.contractor || older.contractor)[0] || null,
         last_contractors: mergeLastContractors(newer.last_contractors, older.last_contractors),
@@ -1490,6 +1508,34 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // API: GET /api/activity (Son Operasyon Hareketleri)
+    if (req.method === 'GET' && pathname === '/api/activity') {
+      const list = Array.isArray(inMemoryDb.activity_log) ? inMemoryDb.activity_log.slice(0, 60) : [];
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ activities: list }));
+      return;
+    }
+
+    // API: POST /api/boats/:id/pin (Tekneyi Sabitle / Sabitlemeyi Kaldır)
+    if (req.method === 'POST' && /^\/api\/boats\/[^/]+\/pin$/.test(pathname)) {
+      if (!checkRateLimit(req, res, 'write-boats', 200, 5 * 60 * 1000)) return;
+      const boatId = pathname.split('/')[3];
+      const targetIdx = (inMemoryDb.boats || []).findIndex(b => b.id === boatId);
+      if (targetIdx === -1) {
+        res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'Tekne bulunamadı.' }));
+        return;
+      }
+      const body = await parseJsonBody(req, 16 * 1024);
+      const boat = inMemoryDb.boats[targetIdx];
+      boat.pinned = body.pinned !== undefined ? Boolean(body.pinned) : !boat.pinned;
+      logActivity('pin', boat.pinned ? '⭐' : '☆', `${boat.name} ${boat.pinned ? 'sabitlendi' : 'sabitlemesi kaldırıldı'}`, boat.name);
+      saveDb();
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: true, boat }));
+      return;
+    }
+
     // API: POST /api/boats/:id/contractor (Çoklu Günlük Taşeron / Usta Girişi - Akşam 20:00 TR otomatik sıfırlanır)
     if (req.method === 'POST' && /^\/api\/boats\/[^/]+\/contractor$/.test(pathname)) {
       if (!checkRateLimit(req, res, 'write-boats', 200, 5 * 60 * 1000)) return;
@@ -1520,15 +1566,19 @@ const server = http.createServer(async (req, res) => {
           expires_at: computeNext20TrIso(now)
         };
         list.push(addedEntry);
+        const detail = [addedEntry.firm || 'Usta/Taşeron', addedEntry.count ? `${addedEntry.count} kişi` : '', addedEntry.notes || ''].filter(Boolean).join(' • ');
+        logActivity('contractor_add', '🔧', `${boat.name} teknesine giriş: ${detail}`, boat.name);
       } else if (action === 'remove' && body.contractorId) {
         const removed = list.filter(c => c.id === String(body.contractorId));
         if (removed.length > 0) {
           boat.last_contractors = mergeLastContractors(boat.last_contractors, removed);
+          logActivity('contractor_remove', '✅', `${boat.name} — ${removed[0].firm || 'Ekip'} çıkış yaptı`, boat.name);
         }
         list = list.filter(c => c.id !== String(body.contractorId));
       } else if (action === 'clear') {
         if (list.length > 0) {
           boat.last_contractors = mergeLastContractors(boat.last_contractors, list);
+          logActivity('contractor_clear', '🧹', `${boat.name} — tüm taşeron çıkışları yapıldı (${list.length} ekip)`, boat.name);
         }
         list = [];
       }
@@ -1624,6 +1674,7 @@ const server = http.createServer(async (req, res) => {
       });
 
       inMemoryDb.boats.unshift(newBoat);
+      logActivity('boat_add', '⛵', `Yeni tekne eklendi: ${newBoat.name}`, newBoat.name);
       saveDb();
 
       res.writeHead(201, { 'Content-Type': 'application/json' });
@@ -1672,6 +1723,7 @@ const server = http.createServer(async (req, res) => {
       });
 
       inMemoryDb.boats[targetIdx] = updatedBoat;
+      logActivity('boat_edit', '✏️', `${updatedBoat.name} bilgileri güncellendi`, updatedBoat.name);
       saveDb();
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1687,7 +1739,9 @@ const server = http.createServer(async (req, res) => {
       const boatIndex = inMemoryDb.boats.findIndex(b => b.id === boatId);
       
       if (boatIndex !== -1) {
+        const deletedName = inMemoryDb.boats[boatIndex]?.name || 'Tekne';
         inMemoryDb.boats.splice(boatIndex, 1);
+        logActivity('boat_delete', '🗑️', `${deletedName} rehberden silindi`, deletedName);
         saveDb();
       }
 
@@ -1767,6 +1821,7 @@ const server = http.createServer(async (req, res) => {
       };
 
       inMemoryDb.reminders.unshift(newReminder);
+      logActivity('reminder_add', '🔔', `Yeni görev: ${newReminder.title}${newReminder.boat_name ? ' (' + newReminder.boat_name + ')' : ''}`, newReminder.boat_name);
       saveDb();
 
       res.writeHead(201, { 'Content-Type': 'application/json' });

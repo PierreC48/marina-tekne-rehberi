@@ -247,6 +247,72 @@
       flex: 1 1 0% !important;
       min-height: 0 !important;
     }
+    mark.search-hl {
+      background: #fde047;
+      color: #0f172a;
+      border-radius: 3px;
+      padding: 0 2px;
+      font-weight: 800;
+    }
+    /* Dark Mode (Gece Vardiyası Teması) */
+    body.dark-mode {
+      background-color: #0b1120 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .bg-white {
+      background-color: #111827 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-50\/90,
+    body.dark-mode .bg-slate-100,
+    body.dark-mode .bg-slate-100\/90 {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .bg-orange-50\/40 {
+      background-color: rgba(249, 115, 22, 0.14) !important;
+    }
+    body.dark-mode .bg-amber-50\/40 {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+    }
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-100,
+    body.dark-mode .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    body.dark-mode .text-slate-500,
+    body.dark-mode .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode input:not(#search-input):not(#cekek-search-input),
+    body.dark-mode textarea,
+    body.dark-mode select {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1e293b !important;
+    }
+    body.dark-mode .hover\:bg-slate-50:hover,
+    body.dark-mode .hover\:bg-slate-50\/80:hover,
+    body.dark-mode .hover\:bg-slate-100:hover,
+    body.dark-mode .hover\:bg-slate-200:hover {
+      background-color: #1e293b !important;
+    }
+    body.dark-mode .kpi-card {
+      background-color: #111827 !important;
+      border-color: #334155 !important;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-marine-500 selection:text-white overflow-x-hidden">
@@ -273,6 +339,11 @@
 
       <!-- Quick Action Buttons -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Dark / Light Theme Toggle -->
+        <button type="button" id="theme-toggle-btn" onclick="toggleThemeMode()" class="inline-flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-2 rounded-xl text-xs font-medium border border-slate-700 transition active:scale-95" title="Gece / Gündüz Modu">
+          <span id="theme-toggle-icon">🌙</span>
+        </button>
+
         <!-- iOS & Android Notification Toggle / Test Button -->
         <button type="button" id="header-notif-btn" onclick="toggleGlobalNotificationPermission()" class="inline-flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-2 rounded-xl text-xs font-medium border border-slate-700 transition" title="iOS & Android Bildirimlerini Aç / Test Et">
           <span id="header-notif-icon">🔔</span>
@@ -311,10 +382,11 @@
           type="text" 
           id="search-input" 
           oninput="handleSearch(this.value)" 
-          placeholder="Tekne adı, kaptan, personel ismi veya telefon ara..." 
-          class="w-full bg-marine-900/95 text-white placeholder-sky-300/60 text-xs sm:text-sm rounded-xl pl-9 pr-4 py-2.5 border border-marine-700 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent transition"
+          placeholder="Tekne adı, kaptan, personel, bayrak veya telefon ara... (/)" 
+          class="w-full bg-marine-900/95 text-white placeholder-sky-300/60 text-xs sm:text-sm rounded-xl pl-9 pr-9 py-2.5 border border-marine-700 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent transition"
         />
         <svg class="w-4 h-4 text-sky-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <button type="button" id="search-clear-btn" onclick="clearSearchInput()" class="hidden absolute right-2.5 top-2 w-6 h-6 rounded-lg bg-marine-800 hover:bg-marine-700 text-sky-200 hover:text-white text-xs font-extrabold flex items-center justify-center transition" title="Aramayı Temizle">✕</button>
       </div>
 
       <!-- Tabs Bar -->
@@ -366,12 +438,51 @@
   <main class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-2 pb-5 sm:py-4 flex-1 w-full overflow-x-hidden">
 
     <!-- VIEW 1: BOATS & CREW -->
-    <div id="view-boats" class="space-y-3">
-      <!-- Sticky Filter, Sort & A-Z Quick Access Toolbar -->
+    <div id="view-boats" class="space-y-2.5 sm:space-y-3">
+      <!-- Live Operations KPI Strip -->
+      <div id="home-kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <button type="button" onclick="resetAllBoatsFilters()" class="kpi-card text-left bg-white hover:border-sky-400 border border-slate-200 rounded-2xl px-3 py-2.5 shadow-xs transition active:scale-[0.99] flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base shrink-0">⛵</div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Rehber & Saha</div>
+            <div id="kpi-boats-val" class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight truncate">0 Tekne</div>
+            <div id="kpi-boats-sub" class="text-[10px] font-semibold text-sky-600 truncate">Sahada: —</div>
+          </div>
+        </button>
+
+        <button type="button" onclick="toggleContractorsOnlyFilter()" class="kpi-card text-left bg-white hover:border-orange-400 border border-slate-200 rounded-2xl px-3 py-2.5 shadow-xs transition active:scale-[0.99] flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center text-base shrink-0">🔧</div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Bugün Çalışma</div>
+            <div id="kpi-work-val" class="text-sm sm:text-base font-extrabold text-orange-700 leading-tight truncate">0 Tekne</div>
+            <div id="kpi-work-sub" class="text-[10px] font-semibold text-slate-500 truncate">0 ekip • 0 kişi</div>
+          </div>
+        </button>
+
+        <button type="button" onclick="switchTab('reminders')" class="kpi-card text-left bg-white hover:border-amber-400 border border-slate-200 rounded-2xl px-3 py-2.5 shadow-xs transition active:scale-[0.99] flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base shrink-0">🔔</div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Aktif Görevler</div>
+            <div id="kpi-tasks-val" class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight truncate">0 Bekleyen</div>
+            <div id="kpi-tasks-sub" class="text-[10px] font-semibold text-emerald-600 truncate">Geciken yok</div>
+          </div>
+        </button>
+
+        <button type="button" onclick="openActivityModal()" class="kpi-card text-left bg-white hover:border-indigo-400 border border-slate-200 rounded-2xl px-3 py-2.5 shadow-xs transition active:scale-[0.99] flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-base shrink-0">🕒</div>
+          <div class="min-w-0">
+            <div id="kpi-clock-date" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Bugün</div>
+            <div id="kpi-clock-reset" class="text-sm sm:text-base font-extrabold text-indigo-700 leading-tight truncate">20:00 Sıfırlama</div>
+            <div class="text-[10px] font-semibold text-slate-500 truncate">📜 Son hareketleri gör</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Sticky Filter, Sort, View Mode & A-Z Quick Access Toolbar -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" id="btn-filter-contractors" onclick="toggleContractorsOnlyFilter()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-300">
+            <button type="button" id="btn-filter-contractors" onclick="toggleContractorsOnlyFilter()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-300">
               <span>🔧</span>
               <span>Çalışma Olanlar</span>
               <span id="contractor-active-count" class="bg-orange-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
@@ -380,17 +491,36 @@
               <span>📋</span>
               <span>Rapor</span>
             </button>
+            <button type="button" id="btn-activity-log" onclick="openActivityModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition active:scale-95" title="Bugün sahada yapılan son işlemleri gör">
+              <span>📜</span>
+              <span class="hidden sm:inline">Hareketler</span>
+            </button>
             <button type="button" id="btn-sort-boats" onclick="toggleBoatsSortMode()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95">
               <span id="boats-sort-label">🔤 A–Z Sıralı</span>
             </button>
           </div>
           <div class="flex items-center gap-1.5">
-            <span id="boats-visible-summary" class="text-[11px] font-semibold text-slate-500 hidden sm:inline">0 tekne</span>
+            <span id="boats-visible-summary" class="text-[11px] font-semibold text-slate-500 hidden md:inline">0 tekne</span>
+            <button type="button" id="btn-view-mode" onclick="toggleBoatsViewMode()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95" title="Kart veya Kompakt Liste görünümü arasında geçiş yap">
+              <span id="boats-view-mode-label">☰ Liste</span>
+            </button>
             <button type="button" id="btn-toggle-expand-all" onclick="toggleExpandAllBoats()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition active:scale-95">
               <span id="expand-all-label">📂 Tümünü Aç</span>
             </button>
           </div>
         </div>
+
+        <!-- Smart Quick Filter Chips (Pin, Yard, Flag, Missing Info) -->
+        <div class="border-t border-slate-100 px-2.5 py-1.5 sm:px-3.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-0.5">Filtre:</span>
+          <button type="button" data-qfilter="all" onclick="setBoatsQuickFilter('all')" class="qfilter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition bg-marine-800 text-white">Tümü</button>
+          <button type="button" data-qfilter="pinned" onclick="setBoatsQuickFilter('pinned')" class="qfilter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition bg-slate-100 hover:bg-slate-200 text-slate-700">⭐ Sabitli <span id="qf-count-pinned" class="opacity-75">0</span></button>
+          <button type="button" data-qfilter="on_yard" onclick="setBoatsQuickFilter('on_yard')" class="qfilter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition bg-slate-100 hover:bg-slate-200 text-slate-700">🗺️ Sahada <span id="qf-count-yard" class="opacity-75">0</span></button>
+          <button type="button" data-qfilter="tr_flag" onclick="setBoatsQuickFilter('tr_flag')" class="qfilter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition bg-slate-100 hover:bg-slate-200 text-slate-700">🇹🇷 Türk <span id="qf-count-tr" class="opacity-75">0</span></button>
+          <button type="button" data-qfilter="foreign_flag" onclick="setBoatsQuickFilter('foreign_flag')" class="qfilter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition bg-slate-100 hover:bg-slate-200 text-slate-700">🌍 Yabancı <span id="qf-count-foreign" class="opacity-75">0</span></button>
+          <button type="button" data-qfilter="missing_info" onclick="setBoatsQuickFilter('missing_info')" class="qfilter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition bg-slate-100 hover:bg-slate-200 text-slate-700">⚠️ Eksik Bilgi <span id="qf-count-missing" class="opacity-75">0</span></button>
+        </div>
+
         <!-- A-Z Quick Letter Bar (Integrated bottom strip, zero overlap on mobile & web) -->
         <div class="bg-slate-50/90 border-t border-slate-100 px-2.5 py-1.5 sm:px-3.5 flex items-center gap-1.5">
           <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Harf:</span>
@@ -1532,6 +1662,31 @@
     </div>
   </div>
 
+  <!-- MODAL: SON HAREKETLER / CANLI OPERASYON GÜNLÜĞÜ -->
+  <div id="activity-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl p-4 sm:p-5 max-w-lg w-full max-h-[85vh] flex flex-col border border-indigo-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span>📜</span>
+            <span>Son Hareketler (Operasyon Günlüğü)</span>
+          </h3>
+          <p class="text-[11px] font-semibold text-indigo-600 mt-0.5">Vardiya içi taşeron giriş/çıkış, tekne ve görev hareketleri</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="loadActivityLog(true)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">🔄 Yenile</button>
+          <button type="button" onclick="closeActivityModal()" class="text-slate-400 hover:text-slate-700 font-bold p-1">✕</button>
+        </div>
+      </div>
+      <div id="activity-log-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+        <div class="text-center py-8 text-xs text-slate-400">Yükleniyor...</div>
+      </div>
+      <div class="flex justify-end pt-1 border-t border-slate-100 shrink-0">
+        <button type="button" onclick="closeActivityModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">Kapat</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FLOATING SCROLL TO TOP BUTTON -->
   <button type="button" id="scroll-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="hidden fixed bottom-5 right-4 z-40 w-11 h-11 rounded-full bg-marine-900/95 hover:bg-marine-800 text-white shadow-xl border border-sky-400/40 flex items-center justify-center text-lg font-extrabold active:scale-95 transition" title="Yukarı Çık">
     ↑
@@ -1912,16 +2067,30 @@
     async function loadData() {
       updateOnlineStatusUI();
       try {
-        const [boatsRes, contactsRes, remindersRes] = await Promise.all([
+        const [boatsRes, contactsRes, remindersRes, cekekRes] = await Promise.all([
           fetch('/api/boats'),
           fetch('/api/contacts'),
-          fetch('/api/reminders').catch(() => null)
+          fetch('/api/reminders').catch(() => null),
+          fetch('/api/cekek').catch(() => null)
         ]);
         if (!boatsRes.ok || !contactsRes.ok) throw new Error('Sunucu yanıt vermedi');
         allBoats = await boatsRes.json();
         allContacts = await contactsRes.json();
         if (remindersRes && remindersRes.ok) {
           allReminders = await remindersRes.json();
+        }
+        if (cekekRes && cekekRes.ok) {
+          try {
+            const cekekData = await cekekRes.json();
+            if (cekekData && Array.isArray(cekekData.boats)) {
+              if (!window.cekekState) window.cekekState = { boats: [] };
+              if (!window.cekekState.boats || window.cekekState.boats.length === 0) {
+                window.cekekState.boats = cekekData.boats;
+              }
+              const tabCounterEl = document.getElementById('stat-cekek-count');
+              if (tabCounterEl && cekekData.boats.length > 0) tabCounterEl.innerText = cekekData.boats.length;
+            }
+          } catch (e) {}
         }
 
         // Multi-device sync: Check if boats were added, deleted, or marked with contractor remotely
@@ -2038,10 +2207,268 @@
 
     let boatsFilterOnlyContractors = false;
     let boatsSelectedAlpha = '';
+    let boatsQuickFilter = 'all'; // 'all' | 'pinned' | 'on_yard' | 'tr_flag' | 'foreign_flag' | 'missing_info'
+    let boatsViewMode = (function() { try { return localStorage.getItem('marina_boats_view_mode') || 'cards'; } catch(e) { return 'cards'; } })();
     let boatsSortMode = 'az'; // 'az' | 'recent'
     let boatsExpandAll = false;
     const expandedBoatIds = new Set();
     let contractorModalBoatId = null;
+
+    function normalizeYardMatchKey(name) {
+      return String(name || '').toLocaleLowerCase('tr-TR').replace(/^(m\/y|s\/y|teknesi|tekne|yat|boat)\s+/g, '').replace(/[^a-z0-9ğüşıöç]/g, '');
+    }
+
+    function getCekekYardNameSet() {
+      const set = new Set();
+      const yardBoats = (window.cekekState && Array.isArray(window.cekekState.boats)) ? window.cekekState.boats : [];
+      yardBoats.forEach(cb => {
+        const k = normalizeYardMatchKey(cb && cb.name);
+        if (k) set.add(k);
+        if (cb && cb.rehberBoatId) set.add('id:' + cb.rehberBoatId);
+      });
+      return set;
+    }
+
+    function isBoatOnCekekYard(b, yardSet) {
+      if (!b) return false;
+      const set = yardSet || getCekekYardNameSet();
+      if (set.size === 0) return false;
+      if (set.has('id:' + b.id)) return true;
+      const k = normalizeYardMatchKey(b.name);
+      return Boolean(k && set.has(k));
+    }
+
+    function getBoatPrimaryPhone(b) {
+      if (!b || !Array.isArray(b.crew)) return '';
+      const captain = b.crew.find(c => c && String(c.role || '').toLocaleLowerCase('tr-TR').includes('kaptan') && formatDialPhone(c.phone));
+      if (captain) return captain.phone;
+      const any = b.crew.find(c => c && formatDialPhone(c.phone));
+      return any ? any.phone : '';
+    }
+
+    function isBoatTurkishFlag(b) {
+      const f = String((b && b.flag) || '').toLocaleLowerCase('tr-TR').trim();
+      if (!f) return false;
+      return f.includes('türk') || f.includes('turk') || f === 'tr' || f.includes('t.c');
+    }
+
+    function isBoatForeignFlag(b) {
+      const f = String((b && b.flag) || '').trim();
+      return Boolean(f) && !isBoatTurkishFlag(b);
+    }
+
+    function isBoatMissingInfo(b) {
+      if (!b) return false;
+      return !String(b.flag || '').trim() || !getBoatPrimaryPhone(b);
+    }
+
+    function highlightSearchText(text, rawQuery) {
+      const safe = escapeHtml(text || '');
+      const q = String(rawQuery || '').trim();
+      if (!q || q.length < 2) return safe;
+      try {
+        const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return safe.replace(new RegExp('(' + escapedQ + ')', 'gi'), '<mark class="search-hl">$1</mark>');
+      } catch (e) {
+        return safe;
+      }
+    }
+
+    function setBoatsQuickFilter(filterKey) {
+      boatsQuickFilter = (boatsQuickFilter === filterKey && filterKey !== 'all') ? 'all' : filterKey;
+      applyBoatsViewFilters();
+    }
+
+    function resetAllBoatsFilters() {
+      boatsFilterOnlyContractors = false;
+      boatsSelectedAlpha = '';
+      boatsQuickFilter = 'all';
+      const searchEl = document.getElementById('search-input');
+      if (searchEl && searchEl.value) {
+        searchEl.value = '';
+        const clr = document.getElementById('search-clear-btn');
+        if (clr) clr.classList.add('hidden');
+      }
+      applyBoatsViewFilters();
+    }
+
+    function toggleBoatsViewMode() {
+      boatsViewMode = (boatsViewMode === 'cards') ? 'compact' : 'cards';
+      try { localStorage.setItem('marina_boats_view_mode', boatsViewMode); } catch (e) {}
+      updateViewModeButtonUI();
+      applyBoatsViewFilters();
+    }
+
+    function updateViewModeButtonUI() {
+      const lbl = document.getElementById('boats-view-mode-label');
+      if (lbl) lbl.innerText = boatsViewMode === 'cards' ? '☰ Liste' : '▦ Kart';
+      const expandBtn = document.getElementById('btn-toggle-expand-all');
+      if (expandBtn) expandBtn.classList.toggle('hidden', boatsViewMode === 'compact');
+    }
+
+    async function togglePinBoat(boatId, evt) {
+      if (evt) evt.stopPropagation();
+      const boat = allBoats.find(b => b.id === boatId);
+      if (!boat) return;
+      const nextPinned = !boat.pinned;
+      boat.pinned = nextPinned;
+      applyBoatsViewFilters();
+      try {
+        const res = await fetch('/api/boats/' + encodeURIComponent(boatId) + '/pin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pinned: nextPinned })
+        });
+        if (!res.ok) throw new Error('Kaydedilemedi');
+        showToast(nextPinned ? ('⭐ ' + boat.name + ' en üste sabitlendi') : ('☆ ' + boat.name + ' sabitlemesi kaldırıldı'));
+      } catch (err) {
+        boat.pinned = !nextPinned;
+        applyBoatsViewFilters();
+        showToast('Sabitleme kaydedilemedi: ' + err.message, true);
+      }
+    }
+
+    function updateHomeKpiDashboard(yardSet) {
+      const totalBoats = allBoats.length;
+      const set = yardSet || getCekekYardNameSet();
+      const onYardCount = set.size > 0 ? allBoats.filter(b => isBoatOnCekekYard(b, set)).length : ((window.cekekState && Array.isArray(window.cekekState.boats)) ? window.cekekState.boats.length : 0);
+
+      const boatsVal = document.getElementById('kpi-boats-val');
+      const boatsSub = document.getElementById('kpi-boats-sub');
+      if (boatsVal) boatsVal.innerText = totalBoats + ' Tekne';
+      if (boatsSub) boatsSub.innerText = onYardCount > 0 ? ('Çekek sahasında: ' + onYardCount) : 'Tüm rehber kayıtları';
+
+      const activeWorkBoats = allBoats.filter(isBoatContractorActive);
+      const totalTeams = activeWorkBoats.reduce((s, b) => s + getActiveContractors(b).length, 0);
+      const totalPeople = activeWorkBoats.reduce((s, b) => s + getActiveContractors(b).reduce((ps, c) => ps + (Number(c.count) || 0), 0), 0);
+      const workVal = document.getElementById('kpi-work-val');
+      const workSub = document.getElementById('kpi-work-sub');
+      if (workVal) workVal.innerText = activeWorkBoats.length + ' Tekne';
+      if (workSub) workSub.innerText = totalTeams + ' ekip' + (totalPeople > 0 ? (' • ' + totalPeople + ' kişi') : '');
+
+      const pendingTasks = (allReminders || []).filter(r => !r.completed);
+      const nowMs = Date.now();
+      const overdueTasks = pendingTasks.filter(r => r.due_at && new Date(r.due_at).getTime() <= nowMs);
+      const tasksVal = document.getElementById('kpi-tasks-val');
+      const tasksSub = document.getElementById('kpi-tasks-sub');
+      if (tasksVal) tasksVal.innerText = pendingTasks.length + ' Bekleyen';
+      if (tasksSub) {
+        if (overdueTasks.length > 0) {
+          tasksSub.innerText = '🚨 ' + overdueTasks.length + ' geciken görev!';
+          tasksSub.className = 'text-[10px] font-extrabold text-rose-600 truncate';
+        } else {
+          tasksSub.innerText = pendingTasks.length > 0 ? 'Zamanı yaklaşanlar var' : 'Geciken görev yok';
+          tasksSub.className = 'text-[10px] font-semibold text-emerald-600 truncate';
+        }
+      }
+
+      updateResetCountdownClock();
+    }
+
+    function updateResetCountdownClock() {
+      const dateEl = document.getElementById('kpi-clock-date');
+      const resetEl = document.getElementById('kpi-clock-reset');
+      if (!dateEl && !resetEl) return;
+      const now = new Date();
+      try {
+        if (dateEl) {
+          const dStr = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', weekday: 'short' });
+          const tStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+          dateEl.innerText = dStr + ' • ' + tStr;
+        }
+        if (resetEl) {
+          const TR_OFFSET_MS = 3 * 60 * 60 * 1000;
+          const trNow = new Date(now.getTime() + TR_OFFSET_MS);
+          const y = trNow.getUTCFullYear(), m = trNow.getUTCMonth(), d = trNow.getUTCDate();
+          const targetDay = trNow.getUTCHours() >= 20 ? d + 1 : d;
+          const targetUtcMs = Date.UTC(y, m, targetDay, 17, 0, 0, 0);
+          const diffMin = Math.max(0, Math.round((targetUtcMs - now.getTime()) / 60000));
+          const hrs = Math.floor(diffMin / 60);
+          const mins = diffMin % 60;
+          resetEl.innerText = '20:00\'a ' + hrs + 's ' + mins + 'dk';
+        }
+      } catch (e) {}
+    }
+    setInterval(updateResetCountdownClock, 30000);
+
+    function openActivityModal() {
+      const modal = document.getElementById('activity-modal');
+      if (modal) modal.classList.remove('hidden');
+      loadActivityLog();
+    }
+
+    function closeActivityModal() {
+      const modal = document.getElementById('activity-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function loadActivityLog(showFeedback = false) {
+      const listEl = document.getElementById('activity-log-list');
+      if (!listEl) return;
+      try {
+        const res = await fetch('/api/activity');
+        if (!res.ok) throw new Error('Alınamadı');
+        const data = await res.json();
+        const items = Array.isArray(data.activities) ? data.activities : [];
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">Henüz kayıtlı hareket yok. Taşeron girişi, sabitleme veya düzenleme yaptığınızda burada görünecektir.</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(item => {
+          let timeStr = '';
+          try {
+            const dt = new Date(item.at);
+            timeStr = dt.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }) + ' ' + dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+          } catch (e) {}
+          return '<div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-start gap-2.5">'
+            + '<span class="text-base shrink-0 mt-0.5">' + escapeHtml(item.icon || '📌') + '</span>'
+            + '<div class="min-w-0 flex-1">'
+            + '<div class="text-xs font-bold text-slate-800 leading-snug">' + escapeHtml(item.text || '') + '</div>'
+            + '<div class="text-[10px] font-semibold text-slate-400 mt-0.5">' + escapeHtml(timeStr) + '</div>'
+            + '</div></div>';
+        }).join('');
+        if (showFeedback) showToast('Hareketler güncellendi');
+      } catch (e) {
+        listEl.innerHTML = '<div class="text-center py-6 text-xs text-rose-500">Hareketler yüklenemedi.</div>';
+      }
+    }
+
+    function applyThemeMode(isDark) {
+      document.body.classList.toggle('dark-mode', Boolean(isDark));
+      const icon = document.getElementById('theme-toggle-icon');
+      if (icon) icon.innerText = isDark ? '☀️' : '🌙';
+    }
+
+    function toggleThemeMode() {
+      const next = !document.body.classList.contains('dark-mode');
+      applyThemeMode(next);
+      try { localStorage.setItem('marina_theme_mode', next ? 'dark' : 'light'); } catch (e) {}
+      showToast(next ? '🌙 Gece modu aktif' : '☀️ Gündüz modu aktif');
+    }
+
+    (function initThemeAndShortcuts() {
+      try {
+        if (localStorage.getItem('marina_theme_mode') === 'dark') applyThemeMode(true);
+      } catch (e) {}
+      updateViewModeButtonUI();
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          const s = document.getElementById('search-input');
+          if (s) s.focus();
+        } else if (e.key === 'Escape') {
+          closeActivityModal();
+        }
+      });
+    })();
+
+    function clearSearchInput() {
+      const s = document.getElementById('search-input');
+      if (!s) return;
+      s.value = '';
+      handleSearch('');
+      s.focus();
+    }
 
     function getActiveContractors(b) {
       if (!b) return [];
@@ -2149,7 +2576,9 @@
     }
 
     function applyBoatsViewFilters() {
-      const q = (document.getElementById('search-input')?.value || '').trim().toLocaleLowerCase('tr-TR');
+      const rawQuery = (document.getElementById('search-input')?.value || '').trim();
+      const q = rawQuery.toLocaleLowerCase('tr-TR');
+      const yardSet = getCekekYardNameSet();
 
       const activeWorkBoats = allBoats.filter(isBoatContractorActive);
       const activeContractorCount = activeWorkBoats.length;
@@ -2168,10 +2597,32 @@
           ? 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-600 text-white border-orange-700 shadow-sm'
           : 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-300';
       }
+
+      // Update Quick Filter Chip Counters & Active Styles
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = String(val); };
+      setTxt('qf-count-pinned', allBoats.filter(b => b.pinned).length);
+      setTxt('qf-count-yard', allBoats.filter(b => isBoatOnCekekYard(b, yardSet)).length);
+      setTxt('qf-count-tr', allBoats.filter(isBoatTurkishFlag).length);
+      setTxt('qf-count-foreign', allBoats.filter(isBoatForeignFlag).length);
+      setTxt('qf-count-missing', allBoats.filter(isBoatMissingInfo).length);
+      document.querySelectorAll('.qfilter-chip').forEach(btn => {
+        const key = btn.getAttribute('data-qfilter');
+        const active = boatsQuickFilter === key;
+        btn.className = 'qfilter-chip px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition ' + (active
+          ? 'bg-marine-800 text-white shadow-xs'
+          : 'bg-slate-100 hover:bg-slate-200 text-slate-700');
+      });
+
+      updateHomeKpiDashboard(yardSet);
       renderAlphaBar();
 
       let list = allBoats.filter(b => {
         if (boatsFilterOnlyContractors && !isBoatContractorActive(b)) return false;
+        if (boatsQuickFilter === 'pinned' && !b.pinned) return false;
+        if (boatsQuickFilter === 'on_yard' && !isBoatOnCekekYard(b, yardSet)) return false;
+        if (boatsQuickFilter === 'tr_flag' && !isBoatTurkishFlag(b)) return false;
+        if (boatsQuickFilter === 'foreign_flag' && !isBoatForeignFlag(b)) return false;
+        if (boatsQuickFilter === 'missing_info' && !isBoatMissingInfo(b)) return false;
         if (boatsSelectedAlpha && getBoatInitialLetter(b.name) !== boatsSelectedAlpha) return false;
         if (!q) return true;
         const boatNameMatch = (b.name || '').toLocaleLowerCase('tr-TR').includes(q);
@@ -2192,8 +2643,11 @@
         return boatNameMatch || flagMatch || contractorMatch || captainMatch || crewMatch;
       });
 
-      // Always pin active contractor boats to the top!
+      // Always pin starred boats first, then active contractor boats, then sort mode!
       list.sort((a, b) => {
+        const aPin = a.pinned ? 1 : 0;
+        const bPin = b.pinned ? 1 : 0;
+        if (aPin !== bPin) return bPin - aPin;
         const aWork = isBoatContractorActive(a) ? 1 : 0;
         const bWork = isBoatContractorActive(b) ? 1 : 0;
         if (aWork !== bWork) return bWork - aWork;
@@ -2206,7 +2660,7 @@
       const summaryEl = document.getElementById('boats-visible-summary');
       if (summaryEl) summaryEl.innerText = list.length + ' / ' + allBoats.length + ' tekne';
 
-      renderBoats(list, Boolean(q && list.length <= 3));
+      renderBoats(list, Boolean(q && list.length <= 3), rawQuery, yardSet);
     }
 
     function populateContractorFirmSuggestions() {
@@ -2501,6 +2955,8 @@
 
     function handleSearch(query) {
       const q = query.trim().toLowerCase();
+      const clr = document.getElementById('search-clear-btn');
+      if (clr) clr.classList.toggle('hidden', !q);
       applyBoatsViewFilters();
 
       const filteredContacts = allContacts.filter(c => {
@@ -2532,9 +2988,10 @@
       return '🚩';
     }
 
-    function renderBoats(boats, autoExpandSmallSearch = false) {
+    function renderBoats(boats, autoExpandSmallSearch = false, searchRawQuery = '', yardSet = null) {
       const container = document.getElementById('boats-list');
       const emptyEl = document.getElementById('boats-empty');
+      const ySet = yardSet || getCekekYardNameSet();
 
       if (!boats || boats.length === 0) {
         container.innerHTML = '';
@@ -2543,8 +3000,80 @@
       }
       emptyEl.classList.add('hidden');
 
+      // COMPACT TABLE / LIST VIEW MODE
+      if (boatsViewMode === 'compact') {
+        container.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
+        container.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100/90 text-slate-600 uppercase text-[10px] font-extrabold tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="px-2.5 py-2.5 w-8 text-center">⭐</th>
+                  <th class="px-2.5 py-2.5">Tekne & Bayrak</th>
+                  <th class="px-2.5 py-2.5 hidden sm:table-cell">Kaptan & İletişim</th>
+                  <th class="px-2.5 py-2.5">Durum</th>
+                  <th class="px-2.5 py-2.5 text-right">Hızlı İşlem</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${boats.map(b => {
+                  const captainFull = `${b.captain_name || ''} ${b.captain_surname || ''}`.trim() || 'Belirtilmedi';
+                  const primaryPhone = getBoatPrimaryPhone(b);
+                  const dialTel = formatDialPhone(primaryPhone);
+                  const waTel = sanitizePhone(primaryPhone);
+                  const activeContractors = getActiveContractors(b);
+                  const hasContractor = activeContractors.length > 0;
+                  const contractorLabel = hasContractor ? getBoatContractorSummary(b) : '';
+                  const onYard = isBoatOnCekekYard(b, ySet);
+                  return `
+                    <tr class="hover:bg-slate-50 transition ${hasContractor ? 'bg-orange-50/40' : ''} ${b.pinned ? 'bg-amber-50/40' : ''}">
+                      <td class="px-2 py-2 text-center">
+                        <button type="button" onclick="togglePinBoat('${b.id}', event)" class="text-sm leading-none transition active:scale-90 ${b.pinned ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'}" title="${b.pinned ? 'Sabitlemeyi kaldır' : 'En üste sabitle'}">${b.pinned ? '⭐' : '☆'}</button>
+                      </td>
+                      <td class="px-2.5 py-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <button type="button" onclick="boatsViewMode='cards'; updateViewModeButtonUI(); expandedBoatIds.add('${b.id}'); applyBoatsViewFilters();" class="font-extrabold text-slate-900 hover:text-sky-600 text-left">${highlightSearchText(b.name, searchRawQuery)}</button>
+                          ${b.flag ? `<span class="text-[10px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-full font-semibold">${getFlagEmoji(b.flag)} ${escapeHtml(b.flag)}</span>` : ''}
+                          ${onYard ? `<span class="text-[9px] bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded-full font-bold">🗺️ Sahada</span>` : ''}
+                        </div>
+                        <div class="sm:hidden text-[11px] text-slate-500 mt-0.5 truncate">${highlightSearchText(captainFull, searchRawQuery)}</div>
+                      </td>
+                      <td class="px-2.5 py-2 hidden sm:table-cell">
+                        <div class="font-bold text-slate-800 truncate max-w-[180px]">${highlightSearchText(captainFull, searchRawQuery)}</div>
+                        <div class="text-[11px] font-mono text-slate-500">${primaryPhone ? escapeHtml(primaryPhone) : '<span class="italic text-slate-400">Tel yok</span>'}</div>
+                      </td>
+                      <td class="px-2.5 py-2">
+                        ${hasContractor
+                          ? `<span class="inline-flex items-center gap-1 text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-extrabold">🔧 ${escapeHtml(contractorLabel)}</span>`
+                          : `<span class="text-[10px] text-slate-400 font-semibold">${(b.crew || []).length} kişi</span>`
+                        }
+                      </td>
+                      <td class="px-2.5 py-2 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                          ${dialTel ? `<a href="tel:${dialTel}" onclick="event.stopPropagation()" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px]" title="Kaptanı Ara">📞</a>` : ''}
+                          ${waTel ? `<a href="https://wa.me/${waTel}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="px-2 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg font-bold text-[11px]" title="WhatsApp">💬</a>` : ''}
+                          <button type="button" onclick="openContractorModal('${b.id}', event)" class="px-2 py-1 rounded-lg font-extrabold text-[11px] ${hasContractor ? 'bg-orange-500 text-white' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'}" title="Usta Girişi">🔧</button>
+                          ${onYard ? `<button type="button" onclick="showBoatOnCekekMap('${escapeJsStr(b.name)}')" class="px-2 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg font-bold text-[11px]" title="Sahada Gör">📍</button>` : ''}
+                          <button type="button" onclick="openEditBoatModal('${b.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-[11px]" title="Düzenle">✏️</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      // CARD VIEW MODE
+      container.className = 'grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3 items-start';
       container.innerHTML = boats.map(b => {
         const captainFull = `${b.captain_name || ''} ${b.captain_surname || ''}`.trim() || 'Belirtilmedi';
+        const primaryPhone = getBoatPrimaryPhone(b);
+        const primaryDial = formatDialPhone(primaryPhone);
+        const primaryWa = sanitizePhone(primaryPhone);
         const crewCount = b.crew ? b.crew.length : 0;
         const hasImage = !!b.image_url;
         const stale = isStaleRecord(b);
@@ -2554,24 +3083,24 @@
         const activeContractors = getActiveContractors(b);
         const hasContractor = activeContractors.length > 0;
         const contractorLabel = hasContractor ? getBoatContractorSummary(b) : '';
+        const onYard = isBoatOnCekekYard(b, ySet);
         const isExpanded = boatsExpandAll || autoExpandSmallSearch || expandedBoatIds.has(b.id);
 
         return `
-          <div class="bg-white rounded-2xl shadow-sm border ${hasContractor ? 'border-orange-400 ring-1 ring-orange-300/60' : (stale ? 'border-amber-300' : 'border-slate-200')} overflow-hidden hover:shadow-md transition">
+          <div class="bg-white rounded-2xl shadow-sm border ${b.pinned ? 'border-amber-400 ring-1 ring-amber-300/60' : (hasContractor ? 'border-orange-400 ring-1 ring-orange-300/60' : (stale ? 'border-amber-300' : 'border-slate-200'))} overflow-hidden hover:shadow-md transition">
 
             <!-- Compact Clickable Card Header -->
-            <div onclick="toggleBoatCardExpand('${b.id}')" class="cursor-pointer select-none ${hasContractor ? 'bg-gradient-to-r from-orange-950 via-slate-900 to-marine-950' : 'bg-gradient-to-r from-slate-900 to-marine-950'} text-white px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                <div class="w-9 h-9 rounded-xl ${hasContractor ? 'bg-orange-500/30 border-orange-400/60' : 'bg-sky-500/20 border-sky-400/30'} border flex items-center justify-center text-lg shrink-0 relative">
-                  ⛵
-                  ${hasContractor ? `<span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-orange-500 text-[9px] flex items-center justify-center border border-white shadow">🔧</span>` : ''}
-                </div>
+            <div onclick="toggleBoatCardExpand('${b.id}')" class="cursor-pointer select-none ${hasContractor ? 'bg-gradient-to-r from-orange-950 via-slate-900 to-marine-950' : 'bg-gradient-to-r from-slate-900 to-marine-950'} text-white px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <button type="button" onclick="togglePinBoat('${b.id}', event)" class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 transition active:scale-90 ${b.pinned ? 'bg-amber-400/25 text-amber-300 border border-amber-400/50' : 'bg-white/5 hover:bg-white/15 text-slate-400 hover:text-amber-300'}" title="${b.pinned ? 'Sabitlemeyi kaldır' : 'Önemli tekneyi en üste sabitle'}">
+                  ${b.pinned ? '⭐' : '☆'}
+                </button>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <h3 class="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">${escapeHtml(b.name)}</h3>
+                    <h3 class="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">${highlightSearchText(b.name, searchRawQuery)}</h3>
                     ${hasContractor ? `
-                      <span class="text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-extrabold shrink-0 flex items-center gap-1 shadow-sm animate-pulse" title="Bugün aktif taşeron/usta çalışması (Akşam 20:00 sıfırlanır)">
-                        🔧 ${escapeHtml(contractorLabel)}
+                      <span class="text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-extrabold max-w-full truncate inline-flex items-center gap-1 shadow-sm animate-pulse" title="Bugün aktif taşeron/usta çalışması (Akşam 20:00 sıfırlanır)">
+                        <span class="truncate">🔧 ${escapeHtml(contractorLabel)}</span>
                       </span>
                     ` : ''}
                     ${b.flag ? `
@@ -2579,20 +3108,25 @@
                         ${getFlagEmoji(b.flag)} ${escapeHtml(b.flag)}
                       </span>
                     ` : ''}
+                    ${onYard ? `<span class="hidden sm:inline-block text-[9px] bg-teal-500/25 text-teal-200 px-1.5 py-0.5 rounded-full border border-teal-400/30 font-bold shrink-0">🗺️ Sahada</span>` : ''}
                     <span class="text-[10px] bg-sky-500/25 text-sky-200 px-1.5 py-0.5 rounded-full border border-sky-400/20 font-semibold shrink-0">${crewCount} Kişi</span>
                     ${REMINDERS_UI_ACTIVE && activeBoatReminders > 0 ? `
                       <span class="text-[10px] bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded-full font-extrabold shrink-0">🔔 ${activeBoatReminders}</span>
                     ` : ''}
                   </div>
                   <div class="flex items-center gap-1.5 text-[11px] text-sky-200/90 mt-0.5 truncate">
-                    <span class="truncate"><strong>Kaptan:</strong> ${escapeHtml(captainFull)}</span>
+                    <span class="truncate"><strong>Kaptan:</strong> ${highlightSearchText(captainFull, searchRawQuery)}</span>
                     ${hasContractor && activeContractors.length === 1 && activeContractors[0].notes ? `<span class="text-orange-300 truncate">• ${escapeHtml(activeContractors[0].notes)}</span>` : ''}
                   </div>
                 </div>
               </div>
 
-              <!-- Quick Contractor Toggle + Expand Chevron -->
-              <div class="flex items-center gap-1.5 shrink-0">
+              <!-- Direct 1-Tap Captain Call/WA + Quick Contractor Toggle + Expand Chevron -->
+              <div class="flex items-center gap-1 shrink-0">
+                ${primaryDial ? `
+                  <a href="tel:${primaryDial}" onclick="event.stopPropagation()" class="w-7 h-7 sm:w-auto sm:px-2 sm:py-1.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center shadow-xs transition active:scale-95" title="Kaptanı Ara (${escapeHtml(primaryPhone)})">📞</a>
+                  <a href="https://wa.me/${primaryWa}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="hidden sm:flex px-2 py-1.5 rounded-xl bg-green-600/90 hover:bg-green-500 text-white text-xs font-bold items-center justify-center shadow-xs transition active:scale-95" title="Kaptana WhatsApp Mesajı">💬</a>
+                ` : ''}
                 <button type="button" onclick="openContractorModal('${b.id}', event)" class="px-2 py-1.5 rounded-xl text-[11px] font-extrabold transition active:scale-95 ${hasContractor ? 'bg-orange-500 hover:bg-orange-400 text-white shadow-sm' : 'bg-white/10 hover:bg-orange-500/80 text-orange-200 hover:text-white border border-orange-400/30'}" title="${hasContractor ? 'Usta çalışmasını düzenle veya sonlandır' : 'Bu tekneye taşeron / usta girişi işaretle'}">
                   🔧<span class="hidden sm:inline ml-1">${hasContractor ? (activeContractors.length > 1 ? (activeContractors.length + ' Ekip') : 'Usta Var') : 'Usta'}</span>
                 </button>
@@ -4800,6 +5334,7 @@
       if (counterEl) counterEl.innerText = `${cekekState.boats.length} Tekne Sahada`;
       const tabCounterEl = document.getElementById('stat-cekek-count');
       if (tabCounterEl) tabCounterEl.innerText = cekekState.boats.length;
+      if (typeof applyBoatsViewFilters === 'function' && allBoats.length > 0) applyBoatsViewFilters();
 
       if (selectedCekekBoatId && cekekState.boats.some(b => b.id === selectedCekekBoatId)) {
         selectCekekBoat(selectedCekekBoatId);
@@ -5647,6 +6182,7 @@
       if (counterEl) counterEl.innerText = `${cekekState.boats.length} Tekne Sahada`;
       const tabCounterEl = document.getElementById('stat-cekek-count');
       if (tabCounterEl) tabCounterEl.innerText = cekekState.boats.length;
+      if (typeof applyBoatsViewFilters === 'function' && allBoats.length > 0) applyBoatsViewFilters();
     }
 
     function openReminderForCekekBoat() {
