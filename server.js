@@ -1567,6 +1567,7 @@ const server = http.createServer(async (req, res) => {
       const action = String(body.action || (body.active === false ? 'clear' : 'add')).toLowerCase();
 
       let addedEntry = null;
+      let updatedEntry = null;
       if (action === 'add') {
         const parsedCount = Number(body.count);
         addedEntry = {
@@ -1582,6 +1583,27 @@ const server = http.createServer(async (req, res) => {
         list.push(addedEntry);
         const detail = [addedEntry.firm || 'Usta/Taşeron', addedEntry.count ? `${addedEntry.count} kişi` : '', addedEntry.billing ? `[${addedEntry.billing}]` : '', addedEntry.notes || ''].filter(Boolean).join(' • ');
         logActivity('contractor_add', '🔧', `${boat.name} teknesine giriş: ${detail}`, boat.name);
+      } else if (action === 'update') {
+        const targetCid = String(body.contractorId || '');
+        const idx = targetCid ? list.findIndex(c => c.id === targetCid) : (list.length > 0 ? 0 : -1);
+        if (idx === -1) {
+          res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'Düzenlenecek taşeron kaydı bulunamadı.' }));
+          return;
+        }
+        const prev = list[idx];
+        const parsedCount = Number(body.count);
+        updatedEntry = {
+          ...prev,
+          active: true,
+          firm: String(body.firm || '').trim().slice(0, 100),
+          count: (Number.isFinite(parsedCount) && parsedCount > 0) ? Math.min(99, Math.round(parsedCount)) : null,
+          notes: String(body.notes || '').trim().slice(0, 200),
+          billing: normalizeContractorBilling(body.billing)
+        };
+        list[idx] = updatedEntry;
+        const detail = [updatedEntry.firm || 'Usta/Taşeron', updatedEntry.count ? `${updatedEntry.count} kişi` : '', updatedEntry.billing ? `[${updatedEntry.billing}]` : '', updatedEntry.notes || ''].filter(Boolean).join(' • ');
+        logActivity('contractor_update', '✏️', `${boat.name} — ekip güncellendi: ${detail}`, boat.name);
       } else if (action === 'remove' && body.contractorId) {
         const removed = list.filter(c => c.id === String(body.contractorId));
         if (removed.length > 0) {
@@ -1602,7 +1624,7 @@ const server = http.createServer(async (req, res) => {
       saveDb();
 
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ success: true, boat, addedEntry }));
+      res.end(JSON.stringify({ success: true, boat, addedEntry, updatedEntry }));
       return;
     }
 
