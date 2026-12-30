@@ -1625,6 +1625,32 @@
           <button type="button" onclick="pickContractorTag('Temizlik')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-orange-100 hover:text-orange-900 text-slate-700 border border-slate-200 transition active:scale-95">Temizlik</button>
         </div>
 
+        <!-- Billing / Charge-to Selector (Ücret Kime Yazılacak?) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-slate-700 flex items-center gap-1">
+              <span>💳</span>
+              <span>Taşeron Ücreti Kime Yazılacak?</span>
+            </label>
+            <span id="contractor-billing-selected-hint" class="text-[10px] font-bold text-slate-400">Seçiniz</span>
+          </div>
+          <input type="hidden" id="contractor-billing-input" value="">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-billing="K.O" onclick="selectContractorBilling('K.O')" class="contractor-billing-btn px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 transition active:scale-95 inline-flex items-center justify-center gap-1">
+              <span>💳</span>
+              <span>K.O</span>
+            </button>
+            <button type="button" data-billing="Tekneye Fatura" onclick="selectContractorBilling('Tekneye Fatura')" class="contractor-billing-btn flex-1 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-700 transition active:scale-95 inline-flex items-center justify-center gap-1 whitespace-nowrap">
+              <span>🧾</span>
+              <span>Tekneye Fatura</span>
+            </button>
+            <button type="button" data-billing="Kiracı Firma" onclick="selectContractorBilling('Kiracı Firma')" class="contractor-billing-btn flex-1 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border border-slate-200 bg-white hover:bg-purple-50 hover:border-purple-300 text-slate-700 transition active:scale-95 inline-flex items-center justify-center gap-1 whitespace-nowrap">
+              <span>🏢</span>
+              <span>Kiracı Firma</span>
+            </button>
+          </div>
+        </div>
+
         <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5 text-[11px] text-orange-900 font-medium flex items-start gap-2">
           <span>🕗</span>
           <span>Aynı tekneye birden fazla firma ekleyebilirsiniz. Her girişte personele bildirim gider; tüm işaretler <strong>akşam 20:00'de (TR saati)</strong> otomatik sıfırlanır.</span>
@@ -2839,14 +2865,60 @@
 
       listEl.innerHTML = teams.map(c => {
         const label = getContractorEntryLabel(c);
+        const billingBadge = getContractorBillingBadgeHtml(c.billing);
         return '<div class="bg-orange-50 border border-orange-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">' +
           '<div class="min-w-0 flex-1">' +
-            '<div class="text-xs font-extrabold text-orange-950 truncate">🔧 ' + escapeHtml(label) + '</div>' +
+            '<div class="flex items-center gap-1.5 flex-wrap">' +
+              '<span class="text-xs font-extrabold text-orange-950 truncate">🔧 ' + escapeHtml(label) + '</span>' +
+              billingBadge +
+            '</div>' +
             (c.notes ? '<div class="text-[11px] text-orange-800/80 truncate mt-0.5">' + escapeHtml(c.notes) + '</div>' : '') +
           '</div>' +
           '<button type="button" onclick="removeSingleContractor(\'' + boat.id + '\', \'' + escapeJsStr(c.id || '') + '\', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 shrink-0 transition active:scale-95">✅ Çıktı</button>' +
         '</div>';
       }).join('');
+    }
+
+    function getContractorBillingBadgeHtml(billing) {
+      const b = String(billing || '').trim();
+      if (!b) return '';
+      if (b === 'K.O') {
+        return '<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0">💳 K.O</span>';
+      }
+      if (b === 'Tekneye Fatura') {
+        return '<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-300 shrink-0">🧾 Tekneye Fatura</span>';
+      }
+      if (b === 'Kiracı Firma') {
+        return '<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-purple-100 text-purple-800 border border-purple-300 shrink-0">🏢 Kiracı Firma</span>';
+      }
+      return '<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-300 shrink-0">💳 ' + escapeHtml(b) + '</span>';
+    }
+
+    function selectContractorBilling(val) {
+      const inp = document.getElementById('contractor-billing-input');
+      const hint = document.getElementById('contractor-billing-selected-hint');
+      if (!inp) return;
+      const next = (inp.value === val) ? '' : String(val || '');
+      inp.value = next;
+      if (hint) {
+        hint.innerText = next ? ('Seçili: ' + next) : 'Seçiniz';
+        hint.className = next ? 'text-[10px] font-extrabold text-orange-700' : 'text-[10px] font-bold text-slate-400';
+      }
+      document.querySelectorAll('.contractor-billing-btn').forEach(btn => {
+        const bVal = btn.getAttribute('data-billing');
+        const active = next && bVal === next;
+        const sizeCls = bVal === 'K.O' ? 'px-3' : 'flex-1 px-2.5 whitespace-nowrap';
+        if (active) {
+          const activeColors = bVal === 'K.O'
+            ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+            : (bVal === 'Tekneye Fatura'
+              ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm'
+              : 'bg-purple-600 text-white border-purple-700 shadow-sm');
+          btn.className = 'contractor-billing-btn ' + sizeCls + ' py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border transition active:scale-95 inline-flex items-center justify-center gap-1 ' + activeColors;
+        } else {
+          btn.className = 'contractor-billing-btn ' + sizeCls + ' py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 transition active:scale-95 inline-flex items-center justify-center gap-1';
+        }
+      });
     }
 
     function pickContractorTag(tag) {
@@ -2884,6 +2956,7 @@
         const labelParts = [];
         if (r.firm) labelParts.push(r.firm);
         if (r.count) labelParts.push(r.count + ' kişi');
+        if (r.billing) labelParts.push(r.billing);
         if (r.notes) labelParts.push(r.notes);
         const text = labelParts.join(' • ') || 'Usta Ekibi';
         return '<button type="button" onclick="quickRepeatContractor(' + idx + ')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-50 hover:bg-orange-100 text-sky-900 hover:text-orange-950 border border-sky-200 hover:border-orange-300 transition active:scale-95"><span>↻</span><span>' + escapeHtml(text) + '</span></button>';
@@ -2910,7 +2983,8 @@
             active: true,
             firm: item.firm || '',
             count: item.count || null,
-            notes: item.notes || ''
+            notes: item.notes || '',
+            billing: item.billing || ''
           })
         });
         if (!res.ok) throw new Error('Eklenemedi');
@@ -2946,7 +3020,8 @@
       activeBoats.forEach((b, i) => {
         const teams = getActiveContractors(b).map(c => {
           let t = getContractorEntryLabel(c);
-          if (c.notes) t += ' [' + c.notes + ']';
+          if (c.billing) t += ' [' + c.billing + ']';
+          if (c.notes) t += ' (' + c.notes + ')';
           return t;
         }).join(' | ');
         lines.push((i + 1) + '. ' + b.name + ' — ' + teams);
@@ -3010,6 +3085,7 @@
       document.getElementById('contractor-firm-input').value = '';
       document.getElementById('contractor-count-input').value = '';
       document.getElementById('contractor-notes-input').value = '';
+      selectContractorBilling('');
 
       populateContractorFirmSuggestions();
       renderContractorModalList();
@@ -3031,13 +3107,14 @@
       const firm = (document.getElementById('contractor-firm-input')?.value || '').trim();
       const countRaw = (document.getElementById('contractor-count-input')?.value || '').trim();
       const notes = (document.getElementById('contractor-notes-input')?.value || '').trim();
+      const billing = (document.getElementById('contractor-billing-input')?.value || '').trim();
       const count = countRaw ? parseInt(countRaw, 10) : null;
 
       try {
         const res = await fetch('/api/boats/' + contractorModalBoatId + '/contractor', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'add', active: true, firm, count, notes })
+          body: JSON.stringify({ action: 'add', active: true, firm, count, notes, billing })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'İşlem başarısız');
@@ -3046,8 +3123,9 @@
         document.getElementById('contractor-firm-input').value = '';
         document.getElementById('contractor-count-input').value = '';
         document.getElementById('contractor-notes-input').value = '';
+        selectContractorBilling('');
 
-        const detail = [firm, count ? (count + ' kişi') : ''].filter(Boolean).join(' • ');
+        const detail = [firm, count ? (count + ' kişi') : '', billing ? ('[' + billing + ']') : ''].filter(Boolean).join(' • ');
         showToast('🔧 "' + (boat?.name || 'Tekne') + '" için ekip eklendi!');
         if (typeof sendMarinaNotification === 'function' && boat) {
           sendMarinaNotification('🔧 Yeni Taşeron / Usta Girişi', '"' + boat.name + '" teknesinde çalışma başladı' + (detail ? ' (' + detail + ')' : '') + '.', 'contractor-in', 'boats');
@@ -3357,7 +3435,10 @@
                   ${activeContractors.map(c => `
                     <div class="bg-white border border-orange-200/80 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
                       <div class="min-w-0 flex-1">
-                        <div class="text-xs font-extrabold text-slate-900 truncate">🔧 ${escapeHtml(getContractorEntryLabel(c))}</div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs font-extrabold text-slate-900 truncate">🔧 ${escapeHtml(getContractorEntryLabel(c))}</span>
+                          ${getContractorBillingBadgeHtml(c.billing)}
+                        </div>
                         ${c.notes ? `<div class="text-[11px] text-orange-800 truncate">${escapeHtml(c.notes)}</div>` : ''}
                       </div>
                       <button type="button" onclick="removeSingleContractor('${b.id}', '${escapeJsStr(c.id || '')}', event)" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 shrink-0 transition active:scale-95">✅ Çıktı</button>

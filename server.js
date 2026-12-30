@@ -188,6 +188,16 @@ function computeNext20TrIso(fromDate = new Date()) {
   return new Date(Date.UTC(y, m, targetDay, 17, 0, 0, 0)).toISOString();
 }
 
+function normalizeContractorBilling(rawBilling) {
+  const s = String(rawBilling || '').trim();
+  if (!s) return '';
+  const low = s.toLocaleLowerCase('tr-TR');
+  if (low === 'k.o' || low === 'ko' || low === 'k.o.') return 'K.O';
+  if (low.includes('tekne') && low.includes('fatura')) return 'Tekneye Fatura';
+  if (low.includes('kirac')) return 'Kiracı Firma';
+  return s.slice(0, 40);
+}
+
 function normalizeContractorEntry(raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (raw.active === false) return null;
@@ -203,6 +213,7 @@ function normalizeContractorEntry(raw) {
     firm: String(raw.firm || '').trim().slice(0, 100),
     count: (Number.isFinite(parsedCount) && parsedCount > 0) ? Math.min(99, Math.round(parsedCount)) : null,
     notes: String(raw.notes || '').trim().slice(0, 200),
+    billing: normalizeContractorBilling(raw.billing),
     entered_at: enteredAt,
     expires_at: expiresAt
   };
@@ -234,15 +245,17 @@ function mergeLastContractors(existingLast, archivedItems) {
     if (!item || typeof item !== 'object') return;
     const firm = String(item.firm || '').trim().slice(0, 100);
     const notes = String(item.notes || '').trim().slice(0, 200);
+    const billing = normalizeContractorBilling(item.billing);
     const parsedCount = Number(item.count);
     const count = (Number.isFinite(parsedCount) && parsedCount > 0) ? Math.min(99, Math.round(parsedCount)) : null;
-    if (!firm && !notes && !count) return;
+    if (!firm && !notes && !count && !billing) return;
     const key = `${firm.toLocaleLowerCase('tr-TR')}|${notes.toLocaleLowerCase('tr-TR')}`;
     if (!map.has(key)) {
       map.set(key, {
         firm,
         count,
         notes,
+        billing,
         date: item.date || (item.entered_at || new Date().toISOString()).slice(0, 10)
       });
     }
@@ -1562,11 +1575,12 @@ const server = http.createServer(async (req, res) => {
           firm: String(body.firm || '').trim().slice(0, 100),
           count: (Number.isFinite(parsedCount) && parsedCount > 0) ? Math.min(99, Math.round(parsedCount)) : null,
           notes: String(body.notes || '').trim().slice(0, 200),
+          billing: normalizeContractorBilling(body.billing),
           entered_at: now.toISOString(),
           expires_at: computeNext20TrIso(now)
         };
         list.push(addedEntry);
-        const detail = [addedEntry.firm || 'Usta/Taşeron', addedEntry.count ? `${addedEntry.count} kişi` : '', addedEntry.notes || ''].filter(Boolean).join(' • ');
+        const detail = [addedEntry.firm || 'Usta/Taşeron', addedEntry.count ? `${addedEntry.count} kişi` : '', addedEntry.billing ? `[${addedEntry.billing}]` : '', addedEntry.notes || ''].filter(Boolean).join(' • ');
         logActivity('contractor_add', '🔧', `${boat.name} teknesine giriş: ${detail}`, boat.name);
       } else if (action === 'remove' && body.contractorId) {
         const removed = list.filter(c => c.id === String(body.contractorId));
