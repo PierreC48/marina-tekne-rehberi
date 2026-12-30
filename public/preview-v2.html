@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MarinaOS — Yeni Kurumsal Arayüz Önizlemesi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#091929',
+              900: '#0F2942',
+              800: '#163859',
+              700: '#1E4B75',
+              50: '#F0F6FC'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #F8FAFC; color: #0F172A; font-feature-settings: "cv02","cv03","cv04","cv11"; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    mark.hl { background: #FEF08A; color: #0F172A; border-radius: 3px; padding: 0 2px; font-weight: 600; }
+    .drawer-enter { animation: slideInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    @media (max-width: 767px) {
+      .drawer-enter { animation: slideInUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+      @keyframes slideInUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    }
+    .nav-active { background: #0F2942; color: #FFFFFF; }
+    .nav-idle { color: #475569; }
+    .nav-idle:hover { background: #F1F5F9; color: #0F172A; }
+    .mobile-nav-active { color: #0F2942; font-weight: 700; }
+    .mobile-nav-idle { color: #64748B; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-100 selection:text-navy-900">
+
+  <div class="flex min-h-screen">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden md:flex md:flex-col w-64 bg-white border-r border-slate-200/90 fixed inset-y-0 left-0 z-30">
+      <div class="px-5 h-16 flex items-center gap-3 border-b border-slate-100">
+        <div class="w-9 h-9 rounded-xl bg-navy-900 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="anchor" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-display font-extrabold text-[15px] text-navy-900 tracking-tight leading-none">MarinaOS</div>
+          <div class="text-[11px] font-medium text-slate-400 mt-1">Operasyon Merkezi</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <div class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Operasyon</div>
+        <button type="button" onclick="setSection('overview')" data-nav="overview" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition nav-idle">
+          <span class="flex items-center gap-2.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Genel Bakış</span></span>
+        </button>
+        <button type="button" onclick="setSection('boats')" data-nav="boats" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition nav-active">
+          <span class="flex items-center gap-2.5"><i data-lucide="ship" class="w-4 h-4"></i><span>Tekneler</span></span>
+          <span id="sb-count-boats" class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 font-semibold">0</span>
+        </button>
+        <button type="button" onclick="setSection('contractors')" data-nav="contractors" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition nav-idle">
+          <span class="flex items-center gap-2.5"><i data-lucide="hard-hat" class="w-4 h-4"></i><span>Taşeron & Ücret</span></span>
+          <span id="sb-count-work" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
+        </button>
+        <button type="button" onclick="setSection('yard')" data-nav="yard" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition nav-idle">
+          <span class="flex items-center gap-2.5"><i data-lucide="map" class="w-4 h-4"></i><span>Çekek Sahası</span></span>
+          <span id="sb-count-yard" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">0</span>
+        </button>
+        <button type="button" onclick="setSection('tasks')" data-nav="tasks" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition nav-idle">
+          <span class="flex items-center gap-2.5"><i data-lucide="bell" class="w-4 h-4"></i><span>Görevler</span></span>
+          <span id="sb-count-tasks" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">0</span>
+        </button>
+      </nav>
+
+      <!-- Live Reset Clock & Back to Current App -->
+      <div class="p-3 border-t border-slate-100 space-y-2">
+        <div class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium">
+            <span id="sb-clock-date">Bugün</span>
+            <span class="inline-flex items-center gap-1 text-emerald-600 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Canlı</span>
+          </div>
+          <div id="sb-clock-reset" class="text-xs font-bold text-navy-900 mt-1">20:00 sıfırlamaya —</div>
+        </div>
+        <a href="/" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-navy-900 bg-white hover:bg-slate-100 border border-slate-200 transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Mevcut Sürüme Dön</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="flex-1 md:pl-64 flex flex-col min-w-0 pb-20 md:pb-8">
+
+      <!-- TOP BAR (Ultra-Clean Single Row) -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="md:hidden w-8 h-8 rounded-lg bg-navy-900 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="anchor" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <h1 id="page-title" class="font-display font-bold text-base sm:text-lg text-slate-900 tracking-tight truncate">Tekneler</h1>
+              <p id="page-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Canlı verilerle yeni arayüz önizlemesi</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/80">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Tasarım Önizlemesi (Salt Okunur)</span>
+            </span>
+            <a href="/" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Mevcut</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- PAGE CONTENT -->
+      <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex-1">
+
+        <!-- SECTION 1: OVERVIEW (GENEL BAKIŞ) -->
+        <section id="sec-overview" class="hidden space-y-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div onclick="setSection('boats')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-slate-300 transition shadow-2xs">
+              <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-medium text-slate-500">Toplam Tekne</span>
+                <i data-lucide="ship" class="w-4 h-4 text-navy-900"></i>
+              </div>
+              <div id="ov-total-boats" class="font-display text-2xl font-extrabold text-slate-900 mt-2">0</div>
+              <div id="ov-yard-sub" class="text-xs text-slate-500 mt-1">Çekek sahasında: 0</div>
+            </div>
+
+            <div onclick="setSection('contractors')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-amber-300 transition shadow-2xs">
+              <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-medium text-slate-500">Aktif Çalışma</span>
+                <i data-lucide="hard-hat" class="w-4 h-4 text-amber-600"></i>
+              </div>
+              <div id="ov-work-boats" class="font-display text-2xl font-extrabold text-slate-900 mt-2">0</div>
+              <div id="ov-work-sub" class="text-xs text-amber-700 font-medium mt-1">0 ekip • 0 kişi</div>
+            </div>
+
+            <div onclick="setSection('contractors')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-indigo-300 transition shadow-2xs">
+              <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-medium text-slate-500">Ücret Dağılımı</span>
+                <i data-lucide="receipt" class="w-4 h-4 text-indigo-600"></i>
+              </div>
+              <div id="ov-billing-main" class="font-display text-lg font-extrabold text-slate-900 mt-2.5 truncate">—</div>
+              <div id="ov-billing-sub" class="text-xs text-slate-500 mt-1 truncate">K.O • Fatura • Kiracı</div>
+            </div>
+
+            <div onclick="setSection('tasks')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-slate-300 transition shadow-2xs">
+              <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-medium text-slate-500">Bekleyen Görev</span>
+                <i data-lucide="bell" class="w-4 h-4 text-sky-600"></i>
+              </div>
+              <div id="ov-tasks-count" class="font-display text-2xl font-extrabold text-slate-900 mt-2">0</div>
+              <div id="ov-tasks-sub" class="text-xs text-emerald-600 font-medium mt-1">Tüm görevler güncel</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+            <!-- Active Contractors Summary Card -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs">
+              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h2 class="font-display font-bold text-sm text-slate-900">Bugün Sahada Çalışan Ekipler</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">20:00'de otomatik arşivlenir</p>
+                </div>
+                <button type="button" onclick="setSection('contractors')" class="text-xs font-semibold text-sky-700 hover:text-sky-900">Tümünü Gör →</button>
+              </div>
+              <div id="ov-active-list" class="divide-y divide-slate-100"></div>
+            </div>
+
+            <!-- Recent Activity Card -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs">
+              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h2 class="font-display font-bold text-sm text-slate-900">Son Hareketler</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Vardiya günlüğü</p>
+                </div>
+                <i data-lucide="activity" class="w-4 h-4 text-slate-400"></i>
+              </div>
+              <div id="ov-activity-list" class="p-4 space-y-3 max-h-[360px] overflow-y-auto"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: BOATS (TEKNELER - CLEAN & AIRY) -->
+        <section id="sec-boats" class="space-y-4">
+          <!-- Single Calm Action Row -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="v2-search" type="text" oninput="renderBoatsView()" placeholder="Tekne, kaptan, bayrak veya telefon ara..." class="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy-900/15 focus:border-navy-900 transition shadow-2xs">
+              <button type="button" id="v2-search-clear" onclick="clearV2Search()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Single Clean Filter Popover Button -->
+            <div class="relative">
+              <button type="button" id="v2-filter-btn" onclick="toggleFilterPopover()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 transition shadow-2xs">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-500"></i>
+                <span>Filtrele</span>
+                <span id="v2-filter-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-navy-900 text-white">0</span>
+              </button>
+
+              <!-- Filter Popover -->
+              <div id="v2-filter-popover" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-4 z-30 space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="font-display font-bold text-xs text-slate-900 uppercase tracking-wider">Filtreler</span>
+                  <button type="button" onclick="resetV2Filters()" class="text-xs font-semibold text-sky-700 hover:underline">Sıfırla</button>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label class="text-[11px] font-semibold text-slate-500">Durum</label>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="toggleBoolFilter('onlyWork')" id="fp-onlyWork" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 text-left">Aktif Çalışma</button>
+                    <button type="button" onclick="toggleBoolFilter('onlyYard')" id="fp-onlyYard" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 text-left">Çekek Sahasında</button>
+                    <button type="button" onclick="toggleBoolFilter('onlyPinned')" id="fp-onlyPinned" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 text-left">Sabitlenenler</button>
+                    <button type="button" onclick="toggleBoolFilter('missingInfo')" id="fp-missingInfo" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 text-left">Bilgisi Eksik</button>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label class="text-[11px] font-semibold text-slate-500">Bayrak</label>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="setFlagFilter('all')" id="fp-flag-all" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-white">Tümü</button>
+                    <button type="button" onclick="setFlagFilter('tr')" id="fp-flag-tr" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Türk</button>
+                    <button type="button" onclick="setFlagFilter('foreign')" id="fp-flag-foreign" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Yabancı</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Filters Summary Line (Only shown when filters active) -->
+          <div id="v2-active-filters-bar" class="hidden flex items-center justify-between text-xs text-slate-500 px-1">
+            <span id="v2-results-count">0 tekne gösteriliyor</span>
+            <button type="button" onclick="resetV2Filters()" class="font-semibold text-sky-700 hover:underline">Filtreleri Temizle</button>
+          </div>
+
+          <!-- Ultra-Clean Boats Table / List -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-5 py-3 bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div class="col-span-4">Tekne & Bayrak</div>
+              <div class="col-span-3">Kaptan</div>
+              <div class="col-span-3">Bugünkü Durum</div>
+              <div class="col-span-2 text-right">Hızlı İşlem</div>
+            </div>
+            <div id="v2-boats-list" class="divide-y divide-slate-100">
+              <div class="p-10 text-center text-sm text-slate-400">Canlı veriler yükleniyor...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: CONTRACTORS & BILLING HUB -->
+        <section id="sec-contractors" class="hidden space-y-5">
+          <!-- Billing Breakdown Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <button type="button" onclick="setBillingFilter('all')" id="bf-all" class="text-left bg-white rounded-2xl border-2 border-navy-900 p-4 transition shadow-2xs">
+              <div class="text-xs font-medium text-slate-500">Tüm Aktif Ekipler</div>
+              <div id="ct-count-all" class="font-display text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="ct-people-all" class="text-xs text-slate-500 mt-0.5">0 kişi sahada</div>
+            </button>
+            <button type="button" onclick="setBillingFilter('K.O')" id="bf-ko" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 p-4 transition shadow-2xs">
+              <div class="text-xs font-semibold text-emerald-700">K.O</div>
+              <div id="ct-count-ko" class="font-display text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              <div class="text-xs text-slate-500 mt-0.5">K.O ücretlendirme</div>
+            </button>
+            <button type="button" onclick="setBillingFilter('Tekneye Fatura')" id="bf-fatura" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 p-4 transition shadow-2xs">
+              <div class="text-xs font-semibold text-indigo-700">Tekneye Fatura</div>
+              <div id="ct-count-fatura" class="font-display text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              <div class="text-xs text-slate-500 mt-0.5">Tekne hesabına işlenen</div>
+            </button>
+            <button type="button" onclick="setBillingFilter('Kiracı Firma')" id="bf-kiraci" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-purple-400 p-4 transition shadow-2xs">
+              <div class="text-xs font-semibold text-purple-700">Kiracı Firma</div>
+              <div id="ct-count-kiraci" class="font-display text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              <div class="text-xs text-slate-500 mt-0.5">Kiracı firma hesabı</div>
+            </button>
+          </div>
+
+          <!-- Active Contractors Table + Report Actions -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h2 class="font-display font-bold text-sm text-slate-900">Bugün Sahada Çalışan Taşeronlar</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Ücretlendirme türüne göre filtrelenebilir canlı liste</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="copyV2Report()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Raporu Kopyala</span>
+                </button>
+                <button type="button" onclick="shareV2ReportWhatsApp()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 hover:bg-navy-800 text-white transition">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  <span>WhatsApp Raporu</span>
+                </button>
+              </div>
+            </div>
+            <div id="v2-contractors-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: YARD (ÇEKEK SAHASI PREVIEW) -->
+        <section id="sec-yard" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full mb-2">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                <span id="yard-pill-count">0 tekne sahada</span>
+              </div>
+              <h2 class="font-display font-bold text-lg text-slate-900">Çekek Sahası Yerleşim Planı</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">Yeni tasarımda kroki tam ekran modunda, sade yüzer araç çubuğuyla açılacak. Şu an mevcut interaktif krokiye doğrudan geçebilirsiniz.</p>
+            </div>
+            <a href="/?tab=cekek" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+              <span>Canlı Krokiyi Aç</span>
+            </a>
+          </div>
+          <div id="v2-yard-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+        </section>
+
+        <!-- SECTION 5: TASKS (GÖREVLER) -->
+        <section id="sec-tasks" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 class="font-display font-bold text-sm text-slate-900">Görevler & Sesli Hatırlatmalar</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Canlı sistemdeki kayıtlı görevler</p>
+              </div>
+              <a href="/?tab=reminders" class="text-xs font-semibold text-sky-700 hover:underline">Mevcut Görev Ekranı →</a>
+            </div>
+            <div id="v2-tasks-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (NATIVE APP FEEL) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around">
+    <button type="button" onclick="setSection('overview')" data-mnav="overview" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium mobile-nav-idle">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span>Özet</span>
+    </button>
+    <button type="button" onclick="setSection('boats')" data-mnav="boats" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium mobile-nav-active">
+      <i data-lucide="ship" class="w-5 h-5"></i>
+      <span>Tekneler</span>
+    </button>
+    <button type="button" onclick="setSection('contractors')" data-mnav="contractors" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium mobile-nav-idle relative">
+      <i data-lucide="hard-hat" class="w-5 h-5"></i>
+      <span>Taşeron</span>
+      <span id="mb-work-dot" class="hidden absolute top-0.5 right-2 w-2 h-2 rounded-full bg-amber-500"></span>
+    </button>
+    <button type="button" onclick="setSection('yard')" data-mnav="yard" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium mobile-nav-idle">
+      <i data-lucide="map" class="w-5 h-5"></i>
+      <span>Çekek</span>
+    </button>
+    <button type="button" onclick="setSection('tasks')" data-mnav="tasks" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium mobile-nav-idle">
+      <i data-lucide="bell" class="w-5 h-5"></i>
+      <span>Görevler</span>
+    </button>
+  </nav>
+
+  <!-- SLIDE-OVER BOAT MASTER PROFILE DRAWER -->
+  <div id="boat-drawer-backdrop" onclick="closeBoatDrawer()" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] flex justify-end items-end md:items-stretch">
+    <div id="boat-drawer" onclick="event.stopPropagation()" class="drawer-enter bg-white w-full md:w-[460px] max-h-[88vh] md:max-h-none md:h-full rounded-t-3xl md:rounded-none shadow-2xl flex flex-col overflow-hidden">
+      <!-- Drawer Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="dr-boat-name" class="font-display font-extrabold text-lg text-slate-900 truncate">Tekne Adı</h2>
+            <span id="dr-boat-flag" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700"></span>
+            <span id="dr-boat-yard" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/70">Çekek Sahasında</span>
+          </div>
+          <p id="dr-boat-sub" class="text-xs text-slate-500 mt-1">Kaptan: —</p>
+        </div>
+        <button type="button" onclick="closeBoatDrawer()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Tabs -->
+      <div class="px-5 pt-2 border-b border-slate-100 flex items-center gap-4 text-xs font-semibold shrink-0">
+        <button type="button" onclick="setDrawerTab('crew')" data-dtab="crew" class="pb-2.5 border-b-2 border-navy-900 text-navy-900">Mürettebat</button>
+        <button type="button" onclick="setDrawerTab('contractors')" data-dtab="contractors" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">Taşeronlar</button>
+        <button type="button" onclick="setDrawerTab('tasks')" data-dtab="tasks" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">Görev & Not</button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div id="dr-body" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+      <!-- Drawer Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2 shrink-0">
+        <a id="dr-open-live-map" href="/?tab=cekek" class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          <span>Krokide Göster</span>
+        </a>
+        <button type="button" onclick="closeBoatDrawer()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white hover:bg-navy-800 transition">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="v2-toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 hidden bg-navy-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    let allBoats = [];
+    let cekekBoats = [];
+    let allReminders = [];
+    let activities = [];
+    let currentSection = 'boats';
+    let drawerBoatId = null;
+    let drawerTab = 'crew';
+    let billingFilter = 'all';
+
+    const filters = {
+      onlyWork: false,
+      onlyYard: false,
+      onlyPinned: false,
+      missingInfo: false,
+      flag: 'all'
+    };
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function foldText(str) {
+      return String(str || '')
+        .replace(/[İIıi]/g, 'i').replace(/[Ğğ]/g, 'g').replace(/[Üü]/g, 'u')
+        .replace(/[Şş]/g, 's').replace(/[Öö]/g, 'o').replace(/[Çç]/g, 'c')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function compactText(str) { return foldText(str).replace(/[^a-z0-9]/g, ''); }
+
+    function baseBoatFold(name) {
+      const f = foldText(name);
+      return f.replace(/\([^)]*\)/g, ' ').replace(/\b(my|sy|sb|yb|gulet|kat|bot|tekne|teknesi|yat)\b/g, ' ').replace(/\s+/g, ' ').trim() || f;
+    }
+
+    function getActiveContractors(b) {
+      if (!b) return [];
+      const nowMs = Date.now();
+      const list = Array.isArray(b.contractors) && b.contractors.length > 0 ? b.contractors : (b.contractor && b.contractor.active ? [b.contractor] : []);
+      return list.filter(c => c && c.active !== false && (!c.expires_at || nowMs < new Date(c.expires_at).getTime()));
+    }
+
+    function getYardSet() {
+      const set = new Set();
+      cekekBoats.forEach(cb => {
+        const k = compactText(cb.name).replace(/^(my|sy|teknesi|tekne|yat|boat)/, '');
+        if (k) set.add(k);
+        if (cb.rehberBoatId) set.add('id:' + cb.rehberBoatId);
+      });
+      return set;
+    }
+
+    function isOnYard(b, ySet) {
+      if (!b) return false;
+      const s = ySet || getYardSet();
+      if (s.has('id:' + b.id)) return true;
+      const k = compactText(b.name).replace(/^(my|sy|teknesi|tekne|yat|boat)/, '');
+      return Boolean(k && s.has(k));
+    }
+
+    function getPrimaryPhone(b) {
+      if (!b || !Array.isArray(b.crew)) return '';
+      const cap = b.crew.find(c => c && foldText(c.role).includes('kaptan') && String(c.phone || '').replace(/\D/g, '').length >= 7);
+      if (cap) return cap.phone;
+      const any = b.crew.find(c => c && String(c.phone || '').replace(/\D/g, '').length >= 7);
+      return any ? any.phone : '';
+    }
+
+    function formatDial(p) {
+      const d = String(p || '').replace(/\D/g, '');
+      if (d.length < 7) return '';
+      return d.startsWith('0') ? d : (d.startsWith('90') ? '+' + d : d);
+    }
+
+    function formatWa(p) {
+      let d = String(p || '').replace(/\D/g, '');
+      if (d.length === 10 && d.startsWith('5')) d = '90' + d;
+      else if (d.length === 11 && d.startsWith('05')) d = '90' + d.slice(1);
+      return d;
+    }
+
+    function isTurkishFlag(b) {
+      const f = foldText(b && b.flag);
+      return f.includes('turk') || f === 'tr' || f.includes('t.c');
+    }
+
+    function formatTimeTr(iso) {
+      if (!iso) return '';
+      try { return new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
+    }
+
+    function billingPill(billing) {
+      if (!billing) return '';
+      if (billing === 'K.O') return '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">K.O</span>';
+      if (billing === 'Tekneye Fatura') return '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Tekneye Fatura</span>';
+      if (billing === 'Kiracı Firma') return '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">Kiracı Firma</span>';
+      return '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600">' + escapeHtml(billing) + '</span>';
+    }
+
+    function highlightText(text, q) {
+      const str = String(text || '');
+      const qf = foldText(q);
+      if (!qf) return escapeHtml(str);
+      const folded = str.replace(/[İIıi]/g,'i').replace(/[Ğğ]/g,'g').replace(/[Üü]/g,'u').replace(/[Şş]/g,'s').replace(/[Öö]/g,'o').replace(/[Çç]/g,'c').toLowerCase();
+      const idx = folded.indexOf(qf);
+      if (idx === -1) return escapeHtml(str);
+      return escapeHtml(str.slice(0, idx)) + '<mark class="hl">' + escapeHtml(str.slice(idx, idx + qf.length)) + '</mark>' + escapeHtml(str.slice(idx + qf.length));
+    }
+
+    function scoreBoat(b, rawQ) {
+      const qf = foldText(rawQ), qc = compactText(rawQ);
+      if (!qf && !qc) return 1;
+      const nf = foldText(b.name), nc = compactText(b.name), bf = baseBoatFold(b.name), bc = compactText(bf);
+      if (nf === qf || bf === qf || (qc && (nc === qc || bc === qc))) return 1000;
+      if (nf.startsWith(qf) || bf.startsWith(qf) || (qc.length >= 2 && bc.startsWith(qc))) return 780;
+      if (nf.includes(qf) || (qc.length >= 2 && nc.includes(qc))) return 480;
+      const cap = foldText((b.captain_name || '') + ' ' + (b.captain_surname || ''));
+      if (cap.includes(qf)) return 300;
+      const qd = String(rawQ || '').replace(/\D/g, '');
+      if ((b.crew || []).some(c => foldText((c.name||'')+' '+(c.surname||'')).includes(qf) || (qd.length >= 3 && String(c.phone||'').replace(/\D/g,'').includes(qd)))) return 220;
+      if (getActiveContractors(b).some(c => foldText(c.firm).includes(qf) || foldText(c.notes).includes(qf))) return 180;
+      if (foldText(b.flag).includes(qf)) return qf.length >= 3 ? 120 : 40;
+      return 0;
+    }
+
+    function showV2Toast(msg) {
+      const el = document.getElementById('v2-toast');
+      el.innerText = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__v2ToastT);
+      window.__v2ToastT = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const dEl = document.getElementById('sb-clock-date');
+      const rEl = document.getElementById('sb-clock-reset');
+      if (dEl) dEl.innerText = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' • ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      if (rEl) {
+        const TR = 3 * 3600000;
+        const trNow = new Date(now.getTime() + TR);
+        const targetDay = trNow.getUTCHours() >= 20 ? trNow.getUTCDate() + 1 : trNow.getUTCDate();
+        const targetUtc = Date.UTC(trNow.getUTCFullYear(), trNow.getUTCMonth(), targetDay, 17, 0, 0, 0);
+        const mins = Math.max(0, Math.round((targetUtc - now.getTime()) / 60000));
+        rEl.innerText = '20:00 sıfırlamaya ' + Math.floor(mins/60) + 's ' + (mins%60) + 'dk';
+      }
+    }
+
+    function setSection(sec) {
+      currentSection = sec;
+      const titles = {
+        overview: ['Genel Bakış', 'Marina günlük operasyon özeti'],
+        boats: ['Tekneler', 'Sade, aranabilir tekne ve mürettebat rehberi'],
+        contractors: ['Taşeron & Ücretlendirme', 'Bugün sahadaki ekipler ve ücret dağılımı'],
+        yard: ['Çekek Sahası', 'Sahadaki tekneler ve canlı kroki bağlantısı'],
+        tasks: ['Görevler', 'Bekleyen görevler ve sesli hatırlatmalar']
+      };
+      document.getElementById('page-title').innerText = titles[sec][0];
+      document.getElementById('page-subtitle').innerText = titles[sec][1];
+
+      ['overview','boats','contractors','yard','tasks'].forEach(k => {
+        document.getElementById('sec-' + k).classList.toggle('hidden', k !== sec);
+      });
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === sec;
+        btn.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition ' + (active ? 'nav-active' : 'nav-idle');
+      });
+      document.querySelectorAll('[data-mnav]').forEach(btn => {
+        const active = btn.getAttribute('data-mnav') === sec;
+        btn.className = 'flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-medium relative ' + (active ? 'mobile-nav-active' : 'mobile-nav-idle');
+      });
+      document.getElementById('v2-filter-popover').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function toggleFilterPopover() {
+      document.getElementById('v2-filter-popover').classList.toggle('hidden');
+    }
+
+    function toggleBoolFilter(key) {
+      filters[key] = !filters[key];
+      updateFilterUI();
+      renderBoatsView();
+    }
+
+    function setFlagFilter(val) {
+      filters.flag = val;
+      updateFilterUI();
+      renderBoatsView();
+    }
+
+    function resetV2Filters() {
+      filters.onlyWork = false;
+      filters.onlyYard = false;
+      filters.onlyPinned = false;
+      filters.missingInfo = false;
+      filters.flag = 'all';
+      document.getElementById('v2-search').value = '';
+      document.getElementById('v2-search-clear').classList.add('hidden');
+      updateFilterUI();
+      renderBoatsView();
+    }
+
+    function clearV2Search() {
+      document.getElementById('v2-search').value = '';
+      document.getElementById('v2-search-clear').classList.add('hidden');
+      renderBoatsView();
+    }
+
+    function updateFilterUI() {
+      ['onlyWork','onlyYard','onlyPinned','missingInfo'].forEach(k => {
+        const el = document.getElementById('fp-' + k);
+        if (!el) return;
+        el.className = filters[k]
+          ? 'px-2.5 py-2 rounded-xl text-xs font-semibold border border-navy-900 bg-navy-900 text-white text-left'
+          : 'px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 text-left';
+      });
+      ['all','tr','foreign'].forEach(f => {
+        const el = document.getElementById('fp-flag-' + f);
+        if (!el) return;
+        el.className = filters.flag === f
+          ? 'px-2 py-1.5 rounded-lg text-xs font-semibold bg-navy-900 text-white'
+          : 'px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700';
+      });
+      const count = (filters.onlyWork?1:0) + (filters.onlyYard?1:0) + (filters.onlyPinned?1:0) + (filters.missingInfo?1:0) + (filters.flag !== 'all' ? 1 : 0);
+      const badge = document.getElementById('v2-filter-badge');
+      badge.innerText = String(count);
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function renderBoatsView() {
+      const rawQ = (document.getElementById('v2-search').value || '').trim();
+      document.getElementById('v2-search-clear').classList.toggle('hidden', !rawQ);
+      const ySet = getYardSet();
+
+      let list = allBoats.filter(b => {
+        if (filters.onlyWork && getActiveContractors(b).length === 0) return false;
+        if (filters.onlyYard && !isOnYard(b, ySet)) return false;
+        if (filters.onlyPinned && !b.pinned) return false;
+        if (filters.missingInfo && (b.flag && getPrimaryPhone(b))) return false;
+        if (filters.flag === 'tr' && !isTurkishFlag(b)) return false;
+        if (filters.flag === 'foreign' && (!b.flag || isTurkishFlag(b))) return false;
+        if (rawQ && scoreBoat(b, rawQ) <= 0) return false;
+        return true;
+      });
+
+      if (rawQ) {
+        list.sort((a, b) => scoreBoat(b, rawQ) - scoreBoat(a, rawQ) || (a.name || '').localeCompare(b.name || '', 'tr'));
+      } else {
+        list.sort((a, b) => {
+          const ap = a.pinned ? 1 : 0, bp = b.pinned ? 1 : 0;
+          if (ap !== bp) return bp - ap;
+          const aw = getActiveContractors(a).length > 0 ? 1 : 0, bw = getActiveContractors(b).length > 0 ? 1 : 0;
+          if (aw !== bw) return bw - aw;
+          return (a.name || '').localeCompare(b.name || '', 'tr');
+        });
+      }
+
+      const activeFilterCount = (filters.onlyWork?1:0)+(filters.onlyYard?1:0)+(filters.onlyPinned?1:0)+(filters.missingInfo?1:0)+(filters.flag!=='all'?1:0)+(rawQ?1:0);
+      document.getElementById('v2-active-filters-bar').classList.toggle('hidden', activeFilterCount === 0);
+      document.getElementById('v2-results-count').innerText = list.length + ' / ' + allBoats.length + ' tekne gösteriliyor';
+
+      const container = document.getElementById('v2-boats-list');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="p-12 text-center text-sm text-slate-400">Eşleşen tekne bulunamadı.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(b => {
+        const cap = ((b.captain_name || '') + ' ' + (b.captain_surname || '')).trim() || 'Belirtilmedi';
+        const phone = getPrimaryPhone(b);
+        const dial = formatDial(phone);
+        const wa = formatWa(phone);
+        const teams = getActiveContractors(b);
+        const onYard = isOnYard(b, ySet);
+
+        let statusHtml = '<span class="text-xs text-slate-400">Sakin</span>';
+        if (teams.length === 1) {
+          const t = teams[0];
+          statusHtml = '<div class="flex items-center gap-1.5 flex-wrap">'
+            + '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">'
+            + '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>'
+            + escapeHtml(t.firm || 'Usta') + (t.count ? ' • ' + t.count + 'k' : '')
+            + '</span>'
+            + billingPill(t.billing)
+            + '</div>';
+        } else if (teams.length > 1) {
+          const ppl = teams.reduce((s, c) => s + (Number(c.count) || 0), 0);
+          statusHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">'
+            + '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>'
+            + teams.length + ' Ekip' + (ppl ? ' • ' + ppl + ' Kişi' : '')
+            + '</span>';
+        }
+
+        return '<div onclick="openBoatDrawer(\'' + b.id + '\')" class="cursor-pointer px-4 sm:px-5 py-3.5 hover:bg-slate-50/90 transition grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3 items-center">'
+          + '<div class="sm:col-span-4 min-w-0">'
+            + '<div class="flex items-center gap-2 flex-wrap">'
+              + (b.pinned ? '<i data-lucide="star" class="w-3.5 h-3.5 text-amber-500 fill-amber-400 shrink-0"></i>' : '')
+              + '<span class="font-display font-bold text-sm text-slate-900 truncate">' + highlightText(b.name, rawQ) + '</span>'
+              + (b.flag ? '<span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">' + escapeHtml(b.flag) + '</span>' : '')
+              + (onYard ? '<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded-md"><span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Sahada</span>' : '')
+            + '</div>'
+            + '<div class="sm:hidden text-xs text-slate-500 mt-1 flex items-center justify-between gap-2">'
+              + '<span class="truncate">' + highlightText(cap, rawQ) + '</span>'
+              + (teams.length > 0 ? '<span class="text-amber-700 font-semibold shrink-0">' + teams.length + ' ekip aktif</span>' : '')
+            + '</div>'
+          + '</div>'
+          + '<div class="hidden sm:block sm:col-span-3 min-w-0">'
+            + '<div class="text-xs font-semibold text-slate-800 truncate">' + highlightText(cap, rawQ) + '</div>'
+            + '<div class="text-[11px] text-slate-400 font-mono truncate">' + (phone ? escapeHtml(phone) : 'Telefon yok') + '</div>'
+          + '</div>'
+          + '<div class="hidden sm:block sm:col-span-3 min-w-0">' + statusHtml + '</div>'
+          + '<div class="hidden sm:flex sm:col-span-2 items-center justify-end gap-1.5" onclick="event.stopPropagation()">'
+            + (dial ? '<a href="tel:' + dial + '" class="p-2 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition" title="Kaptanı Ara"><i data-lucide="phone" class="w-4 h-4"></i></a>' : '')
+            + (wa ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener" class="p-2 rounded-lg text-slate-500 hover:text-green-700 hover:bg-green-50 transition" title="WhatsApp"><i data-lucide="message-circle" class="w-4 h-4"></i></a>' : '')
+            + '<button type="button" onclick="openBoatDrawer(\'' + b.id + '\')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-900 hover:bg-slate-100 transition">Detay</button>'
+          + '</div>'
+        + '</div>';
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openBoatDrawer(boatId) {
+      drawerBoatId = boatId;
+      drawerTab = 'crew';
+      const b = allBoats.find(x => x.id === boatId);
+      if (!b) return;
+      document.getElementById('dr-boat-name').innerText = b.name;
+      const flagEl = document.getElementById('dr-boat-flag');
+      if (b.flag) { flagEl.innerText = b.flag; flagEl.classList.remove('hidden'); } else { flagEl.classList.add('hidden'); }
+      document.getElementById('dr-boat-yard').classList.toggle('hidden', !isOnYard(b));
+      const cap = ((b.captain_name || '') + ' ' + (b.captain_surname || '')).trim() || 'Belirtilmedi';
+      document.getElementById('dr-boat-sub').innerText = 'Kaptan: ' + cap + ' • ' + (b.crew ? b.crew.length : 0) + ' Mürettebat';
+
+      document.getElementById('boat-drawer-backdrop').classList.remove('hidden');
+      renderDrawerBody();
+      lucide.createIcons();
+    }
+
+    function closeBoatDrawer() {
+      document.getElementById('boat-drawer-backdrop').classList.add('hidden');
+      drawerBoatId = null;
+    }
+
+    function setDrawerTab(tab) {
+      drawerTab = tab;
+      document.querySelectorAll('[data-dtab]').forEach(btn => {
+        const active = btn.getAttribute('data-dtab') === tab;
+        btn.className = active
+          ? 'pb-2.5 border-b-2 border-navy-900 text-navy-900'
+          : 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+      });
+      renderDrawerBody();
+      lucide.createIcons();
+    }
+
+    function renderDrawerBody() {
+      const b = allBoats.find(x => x.id === drawerBoatId);
+      const body = document.getElementById('dr-body');
+      if (!b || !body) return;
+
+      if (drawerTab === 'crew') {
+        const crew = b.crew || [];
+        if (crew.length === 0) {
+          body.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">Bu tekne için kayıtlı mürettebat bulunmuyor.</div>';
+          return;
+        }
+        body.innerHTML = crew.map(m => {
+          const dial = formatDial(m.phone), wa = formatWa(m.phone);
+          return '<div class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 flex items-center justify-between gap-3">'
+            + '<div class="min-w-0">'
+              + '<div class="text-sm font-semibold text-slate-900 truncate">' + escapeHtml((m.name || '') + ' ' + (m.surname || '')) + '</div>'
+              + '<div class="text-xs text-slate-500 mt-0.5">' + escapeHtml(m.role || 'Personel') + (m.phone ? ' • <span class="font-mono">' + escapeHtml(m.phone) + '</span>' : '') + '</div>'
+            + '</div>'
+            + '<div class="flex items-center gap-1.5 shrink-0">'
+              + (dial ? '<a href="tel:' + dial + '" class="p-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition"><i data-lucide="phone" class="w-4 h-4"></i></a>' : '')
+              + (wa ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener" class="p-2 rounded-lg bg-green-600 hover:bg-green-700 text-white transition"><i data-lucide="message-circle" class="w-4 h-4"></i></a>' : '')
+            + '</div></div>';
+        }).join('');
+      } else if (drawerTab === 'contractors') {
+        const teams = getActiveContractors(b);
+        const recent = Array.isArray(b.last_contractors) ? b.last_contractors : [];
+        let html = '<div class="space-y-2.5"><div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Bugün Aktif (' + teams.length + ')</div>';
+        if (teams.length === 0) {
+          html += '<div class="p-4 rounded-xl border border-dashed border-slate-200 text-xs text-slate-400 text-center">Bugün aktif taşeron girişi yok.</div>';
+        } else {
+          html += teams.map(c => '<div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 space-y-1">'
+            + '<div class="flex items-center justify-between gap-2"><span class="text-sm font-bold text-slate-900">' + escapeHtml(c.firm || 'Usta Ekibi') + '</span>' + billingPill(c.billing) + '</div>'
+            + '<div class="text-xs text-slate-600">' + (c.count ? c.count + ' kişi • ' : '') + 'Giriş: ' + formatTimeTr(c.entered_at) + (c.notes ? ' • ' + escapeHtml(c.notes) : '') + '</div>'
+            + '</div>').join('');
+        }
+        if (recent.length > 0) {
+          html += '<div class="pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Önceki Gelen Ekipler</div>';
+          html += recent.map(r => '<div class="p-3 rounded-xl border border-slate-200/80 bg-white flex items-center justify-between text-xs"><span class="font-semibold text-slate-700">' + escapeHtml(r.firm || 'Ekip') + (r.notes ? ' — ' + escapeHtml(r.notes) : '') + '</span>' + billingPill(r.billing) + '</div>').join('');
+        }
+        html += '</div>';
+        body.innerHTML = html;
+      } else {
+        const boatTasks = allReminders.filter(r => r.boat_id === b.id);
+        let html = '<div class="space-y-3">';
+        if (b.notes) {
+          html += '<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700"><div class="font-semibold text-slate-900 mb-1">Tekne Notu</div>' + escapeHtml(b.notes) + '</div>';
+        }
+        html += '<div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Görevler (' + boatTasks.length + ')</div>';
+        if (boatTasks.length === 0) {
+          html += '<div class="p-4 rounded-xl border border-dashed border-slate-200 text-xs text-slate-400 text-center">Bu tekneye atanmış görev yok.</div>';
+        } else {
+          html += boatTasks.map(t => '<div class="p-3.5 rounded-xl border border-slate-200 bg-white text-xs"><div class="font-bold text-slate-900">' + escapeHtml(t.title) + '</div><div class="text-slate-500 mt-1">' + (t.completed ? 'Tamamlandı' : 'Bekliyor') + '</div></div>').join('');
+        }
+        html += '</div>';
+        body.innerHTML = html;
+      }
+    }
+
+    function setBillingFilter(val) {
+      billingFilter = val;
+      const map = { 'all': 'bf-all', 'K.O': 'bf-ko', 'Tekneye Fatura': 'bf-fatura', 'Kiracı Firma': 'bf-kiraci' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = k === val
+          ? 'text-left bg-white rounded-2xl border-2 border-navy-900 p-4 transition shadow-2xs'
+          : 'text-left bg-white rounded-2xl border border-slate-200 hover:border-slate-300 p-4 transition shadow-2xs';
+      });
+      renderContractorsHub();
+    }
+
+    function getAllActiveContractorRows() {
+      const rows = [];
+      allBoats.forEach(b => {
+        getActiveContractors(b).forEach(c => rows.push({ boat: b, c }));
+      });
+      return rows.sort((a, b) => (a.boat.name || '').localeCompare(b.boat.name || '', 'tr'));
+    }
+
+    function renderContractorsHub() {
+      const allRows = getAllActiveContractorRows();
+      const ko = allRows.filter(r => r.c.billing === 'K.O');
+      const fat = allRows.filter(r => r.c.billing === 'Tekneye Fatura');
+      const kir = allRows.filter(r => r.c.billing === 'Kiracı Firma');
+      const totalPeople = allRows.reduce((s, r) => s + (Number(r.c.count) || 0), 0);
+
+      document.getElementById('ct-count-all').innerText = allRows.length;
+      document.getElementById('ct-people-all').innerText = totalPeople + ' kişi sahada';
+      document.getElementById('ct-count-ko').innerText = ko.length;
+      document.getElementById('ct-count-fatura').innerText = fat.length;
+      document.getElementById('ct-count-kiraci').innerText = kir.length;
+
+      const filtered = billingFilter === 'all' ? allRows : allRows.filter(r => r.c.billing === billingFilter);
+      const listEl = document.getElementById('v2-contractors-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="p-10 text-center text-sm text-slate-400">Bu kategoride aktif taşeron kaydı yok.</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map(({ boat, c }) => '<div onclick="openBoatDrawer(\'' + boat.id + '\')" class="cursor-pointer px-5 py-3.5 hover:bg-slate-50 transition flex items-center justify-between gap-3">'
+        + '<div class="min-w-0">'
+          + '<div class="flex items-center gap-2 flex-wrap">'
+            + '<span class="font-display font-bold text-sm text-slate-900">' + escapeHtml(boat.name) + '</span>'
+            + '<span class="text-xs font-semibold text-slate-600">' + escapeHtml(c.firm || 'Usta Ekibi') + '</span>'
+            + billingPill(c.billing)
+          + '</div>'
+          + '<div class="text-xs text-slate-500 mt-0.5">' + (c.count ? c.count + ' kişi • ' : '') + 'Giriş: ' + formatTimeTr(c.entered_at) + (c.notes ? ' • ' + escapeHtml(c.notes) : '') + '</div>'
+        + '</div>'
+        + '<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>'
+      + '</div>').join('');
+      lucide.createIcons();
+    }
+
+    function buildV2ReportText() {
+      const today = new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const rows = getAllActiveContractorRows();
+      const ko = rows.filter(r => r.c.billing === 'K.O').length;
+      const fat = rows.filter(r => r.c.billing === 'Tekneye Fatura').length;
+      const kir = rows.filter(r => r.c.billing === 'Kiracı Firma').length;
+      const lines = [
+        '📋 ' + today + ' — Marina Günlük Taşeron Raporu',
+        'Toplam: ' + rows.length + ' ekip | K.O: ' + ko + ' • Tekneye Fatura: ' + fat + ' • Kiracı Firma: ' + kir,
+        ''
+      ];
+      rows.forEach((r, idx) => {
+        const parts = [r.c.firm || 'Usta', r.c.count ? r.c.count + ' kişi' : '', formatTimeTr(r.c.entered_at) ? '(' + formatTimeTr(r.c.entered_at) + ')' : ''].filter(Boolean).join(' • ');
+        lines.push((idx + 1) + '. ' + r.boat.name + ' — ' + parts + (r.c.billing ? ' [' + r.c.billing + ']' : '') + (r.c.notes ? ' (' + r.c.notes + ')' : ''));
+      });
+      return lines.join('\n');
+    }
+
+    async function copyV2Report() {
+      try { await navigator.clipboard.writeText(buildV2ReportText()); showV2Toast('Günlük rapor panoya kopyalandı'); }
+      catch { showV2Toast('Kopyalanamadı'); }
+    }
+
+    function shareV2ReportWhatsApp() {
+      window.open('https://wa.me/?text=' + encodeURIComponent(buildV2ReportText()), '_blank', 'noopener');
+    }
+
+    function renderOverviewAndOtherTabs() {
+      const ySet = getYardSet();
+      const workBoats = allBoats.filter(b => getActiveContractors(b).length > 0);
+      const allRows = getAllActiveContractorRows();
+      const totalPeople = allRows.reduce((s, r) => s + (Number(r.c.count) || 0), 0);
+      const pendingTasks = allReminders.filter(r => !r.completed);
+
+      document.getElementById('sb-count-boats').innerText = allBoats.length;
+      document.getElementById('sb-count-work').innerText = workBoats.length;
+      document.getElementById('sb-count-yard').innerText = cekekBoats.length;
+      document.getElementById('sb-count-tasks').innerText = pendingTasks.length;
+      document.getElementById('mb-work-dot').classList.toggle('hidden', workBoats.length === 0);
+
+      document.getElementById('ov-total-boats').innerText = allBoats.length;
+      document.getElementById('ov-yard-sub').innerText = 'Çekek sahasında: ' + cekekBoats.length;
+      document.getElementById('ov-work-boats').innerText = workBoats.length + ' Tekne';
+      document.getElementById('ov-work-sub').innerText = allRows.length + ' ekip • ' + totalPeople + ' kişi';
+
+      const ko = allRows.filter(r => r.c.billing === 'K.O').length;
+      const fat = allRows.filter(r => r.c.billing === 'Tekneye Fatura').length;
+      const kir = allRows.filter(r => r.c.billing === 'Kiracı Firma').length;
+      document.getElementById('ov-billing-main').innerText = 'K.O ' + ko + ' • Fatura ' + fat;
+      document.getElementById('ov-billing-sub').innerText = 'Kiracı Firma: ' + kir;
+      document.getElementById('ov-tasks-count').innerText = pendingTasks.length;
+
+      const ovList = document.getElementById('ov-active-list');
+      ovList.innerHTML = allRows.length === 0
+        ? '<div class="p-8 text-center text-xs text-slate-400">Bugün aktif çalışma kaydı yok.</div>'
+        : allRows.slice(0, 8).map(({ boat, c }) => '<div onclick="openBoatDrawer(\'' + boat.id + '\')" class="cursor-pointer px-5 py-3 hover:bg-slate-50 flex items-center justify-between gap-2">'
+            + '<div class="min-w-0"><div class="text-xs font-bold text-slate-900 truncate">' + escapeHtml(boat.name) + ' <span class="font-medium text-slate-500">— ' + escapeHtml(c.firm || 'Usta') + '</span></div>'
+            + '<div class="text-[11px] text-slate-400">' + formatTimeTr(c.entered_at) + (c.notes ? ' • ' + escapeHtml(c.notes) : '') + '</div></div>'
+            + billingPill(c.billing)
+          + '</div>').join('');
+
+      const actEl = document.getElementById('ov-activity-list');
+      actEl.innerHTML = activities.length === 0
+        ? '<div class="text-center py-6 text-xs text-slate-400">Henüz kayıtlı hareket yok.</div>'
+        : activities.slice(0, 12).map(a => '<div class="flex items-start gap-2.5 text-xs"><div class="w-1.5 h-1.5 rounded-full bg-navy-900 mt-1.5 shrink-0"></div><div class="min-w-0"><div class="text-slate-800 font-medium leading-snug">' + escapeHtml(a.text) + '</div><div class="text-[10px] text-slate-400 mt-0.5">' + formatTimeTr(a.at) + '</div></div></div>').join('');
+
+      document.getElementById('yard-pill-count').innerText = cekekBoats.length + ' tekne sahada';
+      document.getElementById('v2-yard-grid').innerHTML = cekekBoats.slice(0, 40).map(cb => '<div class="bg-white rounded-xl border border-slate-200/80 px-3 py-2.5 text-xs font-semibold text-slate-800 truncate">' + escapeHtml(cb.name) + '</div>').join('');
+
+      const tEl = document.getElementById('v2-tasks-list');
+      tEl.innerHTML = allReminders.length === 0
+        ? '<div class="p-10 text-center text-sm text-slate-400">Kayıtlı görev bulunmuyor.</div>'
+        : allReminders.map(r => '<div class="px-5 py-3.5 flex items-center justify-between gap-3"><div><div class="text-sm font-semibold text-slate-900">' + escapeHtml(r.title) + '</div><div class="text-xs text-slate-500 mt-0.5">' + escapeHtml(r.boat_name || 'Genel Marina') + '</div></div><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ' + (r.completed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700') + '">' + (r.completed ? 'Tamamlandı' : 'Bekliyor') + '</span></div>').join('');
+    }
+
+    async function init() {
+      updateClock();
+      setInterval(updateClock, 30000);
+      try {
+        const [bRes, cRes, rRes, aRes] = await Promise.all([
+          fetch('/api/boats'),
+          fetch('/api/cekek').catch(() => null),
+          fetch('/api/reminders').catch(() => null),
+          fetch('/api/activity').catch(() => null)
+        ]);
+        const bData = await bRes.json();
+        allBoats = Array.isArray(bData) ? bData : (bData.boats || []);
+        if (cRes && cRes.ok) {
+          const cData = await cRes.json();
+          cekekBoats = Array.isArray(cData.boats) ? cData.boats : [];
+        }
+        if (rRes && rRes.ok) {
+          const rData = await rRes.json();
+          allReminders = Array.isArray(rData) ? rData : (rData.reminders || []);
+        }
+        if (aRes && aRes.ok) {
+          const aData = await aRes.json();
+          activities = Array.isArray(aData.activities) ? aData.activities : [];
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      renderBoatsView();
+      renderContractorsHub();
+      renderOverviewAndOtherTabs();
+      lucide.createIcons();
+    }
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('v2-filter-popover');
+      const btn = document.getElementById('v2-filter-btn');
+      if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !btn.contains(e.target)) {
+        pop.classList.add('hidden');
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

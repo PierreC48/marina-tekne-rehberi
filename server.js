@@ -2117,6 +2117,7 @@ const server = http.createServer(async (req, res) => {
     // Static file serving
     let safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
     if (safePath === '/' || safePath === '\\') safePath = '/index.html';
+    if (safePath === '/preview-v2' || safePath === '\\preview-v2') safePath = '/preview-v2.html';
 
     const fullPath = path.join(__dirname, 'public', safePath);
 
