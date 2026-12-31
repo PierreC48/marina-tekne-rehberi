@@ -2408,8 +2408,119 @@
     let boatDrawerId = null;
     let boatDrawerTab = 'crew';
     let contractorsHubFilter = 'all';
+    let suppressNextPopState = false;
+    let lastBackPressAt = 0;
 
-    function switchTab(tab) {
+    function getTabUrl(tab) {
+      return (!tab || tab === 'boats') ? '/' : ('/?tab=' + encodeURIComponent(tab));
+    }
+
+    function pushNavState(stateObj, url) {
+      try {
+        history.pushState(stateObj, '', url || getTabUrl(stateObj.tab || activeTab));
+      } catch (e) {}
+    }
+
+    function pushModalNavState(modalName) {
+      try {
+        if (history.state && history.state.modal === modalName) return;
+        history.pushState({
+          marinaNav: true,
+          tab: activeTab || 'boats',
+          drawer: boatDrawerId || null,
+          drawerTab: boatDrawerTab || 'crew',
+          modal: modalName
+        }, '', getTabUrl(activeTab || 'boats'));
+      } catch (e) {}
+    }
+
+    function popModalNavState(modalName) {
+      try {
+        if (history.state && history.state.modal === modalName) {
+          suppressNextPopState = true;
+          history.back();
+        }
+      } catch (e) {}
+    }
+
+    function closeAllOpenModalsSilently() {
+      let closedAny = false;
+      const modalChecks = [
+        ['contractor-modal', () => { contractorModalBoatId = null; editingContractorId = null; updateContractorFormModeUI(); }],
+        ['contractor-report-modal', null],
+        ['activity-modal', null],
+        ['upload-modal', () => { if (typeof stopLiveCamera === 'function') stopLiveCamera(); }],
+        ['photo-modal', null],
+        ['reminder-modal', () => { editingReminderId = null; }]
+      ];
+      modalChecks.forEach(([id, cleanup]) => {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          el.classList.add('hidden');
+          if (cleanup) { try { cleanup(); } catch (e) {} }
+          closedAny = true;
+        }
+      });
+      return closedAny;
+    }
+
+    window.addEventListener('popstate', (event) => {
+      if (suppressNextPopState) {
+        suppressNextPopState = false;
+        return;
+      }
+      const st = event.state;
+
+      // Guard: Back pressed at root sentinel
+      if (!st || st.marinaRoot) {
+        if (closeAllOpenModalsSilently()) {
+          pushNavState({ marinaNav: true, tab: activeTab || 'boats', drawer: boatDrawerId || null, drawerTab: boatDrawerTab, modal: null });
+          return;
+        }
+        if (boatDrawerId) {
+          closeBoatProfileDrawer(true);
+          pushNavState({ marinaNav: true, tab: activeTab || 'boats', drawer: null, modal: null });
+          return;
+        }
+        if (activeTab && activeTab !== 'boats') {
+          switchTab('boats', true);
+          pushNavState({ marinaNav: true, tab: 'boats', drawer: null, modal: null }, '/');
+          return;
+        }
+        // Double-back-to-exit guard on Home (Tekneler)
+        const now = Date.now();
+        if (now - lastBackPressAt < 2200) {
+          // Allow second back press within 2.2s to exit naturally
+          history.back();
+          return;
+        }
+        lastBackPressAt = now;
+        pushNavState({ marinaNav: true, tab: 'boats', drawer: null, modal: null }, '/');
+        showToast('Çıkmak için geri tuşuna tekrar basın');
+        return;
+      }
+
+      if (st.marinaNav) {
+        // Close modals if navigating to a state without modal
+        if (!st.modal) {
+          closeAllOpenModalsSilently();
+        }
+        // Sync tab
+        const targetTab = st.tab || 'boats';
+        if (targetTab !== activeTab) {
+          switchTab(targetTab, true);
+        }
+        // Sync Boat Master Profile Drawer
+        if (st.drawer) {
+          openBoatProfileDrawer(st.drawer, st.drawerTab || 'crew', true);
+        } else if (boatDrawerId) {
+          closeBoatProfileDrawer(true);
+        }
+      }
+    });
+
+    function switchTab(tab, fromPopState = false) {
+      const prevTab = activeTab;
       activeTab = tab;
       const tabs = ['boats', 'contractors', 'cekek', 'contacts', 'reminders', 'gallery'];
       const pageTitles = {
@@ -2444,6 +2555,13 @@
 
       document.getElementById('saas-filter-popover')?.classList.add('hidden');
       document.getElementById('mobile-more-menu')?.classList.add('hidden');
+
+      if (!fromPopState) {
+        if (boatDrawerId) closeBoatProfileDrawer(true);
+        if (prevTab !== tab || (history.state && (history.state.drawer || history.state.modal))) {
+          pushNavState({ marinaNav: true, tab, drawer: null, modal: null }, getTabUrl(tab));
+        }
+      }
 
       if (tab === 'contractors') {
         renderContractorsHubView();
@@ -2484,19 +2602,28 @@
       }
     });
 
-    function openBoatProfileDrawer(boatId, initialTab = 'crew') {
+    function openBoatProfileDrawer(boatId, initialTab = 'crew', fromPopState = false) {
       const b = allBoats.find(x => x.id === boatId);
       if (!b) return;
+      const wasClosed = !boatDrawerId;
       boatDrawerId = boatId;
       boatDrawerTab = initialTab || 'crew';
       document.getElementById('boat-profile-drawer')?.classList.remove('hidden');
       setBoatDrawerTab(boatDrawerTab);
       renderBoatProfileDrawer();
+      if (!fromPopState && (wasClosed || (history.state && history.state.drawer !== boatId))) {
+        pushNavState({ marinaNav: true, tab: activeTab || 'boats', drawer: boatId, drawerTab: boatDrawerTab, modal: null });
+      }
     }
 
-    function closeBoatProfileDrawer() {
+    function closeBoatProfileDrawer(fromPopState = false) {
+      const hadDrawer = Boolean(boatDrawerId);
       boatDrawerId = null;
       document.getElementById('boat-profile-drawer')?.classList.add('hidden');
+      if (!fromPopState && hadDrawer && history.state && history.state.drawer && !history.state.modal) {
+        suppressNextPopState = true;
+        try { history.back(); } catch (e) { suppressNextPopState = false; }
+      }
     }
 
     function setBoatDrawerTab(tab) {
@@ -3010,12 +3137,14 @@
     function openActivityModal() {
       const modal = document.getElementById('activity-modal');
       if (modal) modal.classList.remove('hidden');
+      pushModalNavState('activity-modal');
       loadActivityLog();
     }
 
     function closeActivityModal() {
       const modal = document.getElementById('activity-modal');
       if (modal) modal.classList.add('hidden');
+      popModalNavState('activity-modal');
     }
 
     async function loadActivityLog(showFeedback = false) {
@@ -3515,10 +3644,12 @@
       if (ta) ta.value = rep.text;
       if (sub) sub.innerText = rep.boatsCount + ' tekne • ' + rep.totalTeams + ' ekip' + (rep.totalPeople > 0 ? (' • ' + rep.totalPeople + ' kişi') : '');
       document.getElementById('contractor-report-modal')?.classList.remove('hidden');
+      pushModalNavState('contractor-report-modal');
     }
 
     function closeContractorReportModal() {
       document.getElementById('contractor-report-modal')?.classList.add('hidden');
+      popModalNavState('contractor-report-modal');
     }
 
     async function copyContractorReport() {
@@ -3626,6 +3757,7 @@
       renderContractorRecentList();
 
       document.getElementById('contractor-modal').classList.remove('hidden');
+      pushModalNavState('contractor-modal');
       setTimeout(() => document.getElementById('contractor-firm-input')?.focus(), 80);
     }
 
@@ -3634,6 +3766,7 @@
       editingContractorId = null;
       updateContractorFormModeUI();
       document.getElementById('contractor-modal')?.classList.add('hidden');
+      popModalNavState('contractor-modal');
     }
 
     async function saveContractorModal(event) {
@@ -4232,10 +4365,12 @@
       }).join('');
 
       document.getElementById('photo-modal').classList.remove('hidden');
+      pushModalNavState('photo-modal');
     }
 
     function closePhotoModal() {
       document.getElementById('photo-modal').classList.add('hidden');
+      popModalNavState('photo-modal');
     }
 
     let editingBoatId = null;
@@ -4249,6 +4384,7 @@
       editingBoatId = null;
       resetUploadModal();
       document.getElementById('upload-modal').classList.remove('hidden');
+      pushModalNavState('upload-modal');
     }
 
     function openEditBoatModal(boatId) {
@@ -4292,6 +4428,7 @@
       renderVerifyCrewCards(boat.crew || []);
       document.getElementById('similar-boat-warning').classList.add('hidden');
       document.getElementById('upload-modal').classList.remove('hidden');
+      pushModalNavState('upload-modal');
     }
 
     function switchToPhotoPicker() {
@@ -4311,6 +4448,7 @@
       editingBoatId = null;
       resetUploadModal();
       document.getElementById('upload-modal').classList.add('hidden');
+      popModalNavState('upload-modal');
     }
 
     let lastExtractedPdfText = '';
@@ -5686,12 +5824,14 @@
       }
 
       document.getElementById('reminder-modal').classList.remove('hidden');
+      pushModalNavState('reminder-modal');
       setTimeout(() => titleInput.focus(), 80);
     }
 
     function closeReminderModal() {
       editingReminderId = null;
       document.getElementById('reminder-modal').classList.add('hidden');
+      popModalNavState('reminder-modal');
     }
 
     async function saveReminder(event) {
@@ -7554,11 +7694,14 @@
         document.getElementById('tab-cekek')?.classList.add('hidden');
       }
 
-      if (REMINDERS_UI_ACTIVE && params.get('tab') === 'reminders') {
-        switchTab('reminders');
-      } else if (params.get('tab') === 'cekek') {
-        switchTab('cekek');
-      }
+      const initialTabParam = params.get('tab');
+      const allowedInitialTabs = ['boats', 'contractors', 'cekek', 'contacts', 'reminders'];
+      const initialTab = allowedInitialTabs.includes(initialTabParam) ? initialTabParam : 'boats';
+      try {
+        history.replaceState({ marinaRoot: true, tab: 'boats' }, '', '/');
+        history.pushState({ marinaNav: true, tab: initialTab, drawer: null, modal: null }, '', getTabUrl(initialTab));
+      } catch (e) {}
+      switchTab(initialTab, true);
       async function checkCloudBackupHealth() {
         try {
           const r = await fetch('/api/health?t=' + Date.now());
